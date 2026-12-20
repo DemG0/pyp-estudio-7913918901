@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pirry y Pat FC · Admin</title>
+<style>
+:root{--fondo:#0b1b3a;--panel:#14284f;--borde:#3c5a95;--texto:#fff;--suave:#c9d6f2;--oro:#ffd24a;--ok:#4be08a;--mal:#ff9a9a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:18px/1.4 system-ui,Segoe UI,Arial,sans-serif;padding:16px}
+main{max-width:1000px;margin:0 auto}
+h1{font-size:26px;margin:4px 0}
+h2{font-size:21px;margin:26px 0 8px}
+.suave{color:var(--suave)}
+#demo{display:none;background:#ffd24a;color:#1b1400;font-weight:700;padding:10px 14px;border-radius:10px;margin:10px 0}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,button{font:inherit}
+input[type=text],input[type=password]{width:100%;background:#fff;color:#0b1b3a;border:3px solid var(--borde);border-radius:12px;padding:11px 14px;font-weight:600}
+input:focus,button:focus-visible{outline:4px solid var(--oro);outline-offset:2px}
+button{cursor:pointer;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--panel);color:#fff;border:3px solid var(--borde)}
+button.oro{background:var(--oro);color:#1b1400;border-color:var(--oro)}
+button.rojo{background:#5a1a1a;border-color:#ff8a8a;color:#fff;padding:6px 12px}
+#login{max-width:420px;margin:30px auto}
+#panel{display:none}
+#msg{margin:10px 0;font-weight:700;padding:10px 14px;border-radius:12px;display:none}
+#msg.ok{display:block;background:#0e3a22;color:var(--ok);border:3px solid var(--ok)}
+#msg.mal{display:block;background:#4a1414;color:var(--mal);border:3px solid #ff8a8a}
+.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tablaw{overflow-x:auto;border:3px solid var(--borde);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;background:#10234a}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--borde);vertical-align:top}
+th{background:#1c3566;color:#fff;font-size:16px}
+td.n{font-weight:800}
+td.m{font-weight:800;font-size:22px;color:var(--oro)}
+.st span{display:inline-block;margin:0 10px 2px 0;white-space:nowrap}
+.st b{color:var(--oro)}
+.fecha{white-space:nowrap;color:var(--suave);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--borde);border-radius:999px;padding:4px 6px 4px 14px;font-weight:700}
+.chip button{padding:2px 10px;border-radius:999px;border-width:2px}
+.fila{display:flex;gap:10px;max-width:460px}
+</style>
+</head>
+<body>
+<main>
+<h1>⚽ Pirry y Pat FC · Admin</h1>
+<div id="demo">MODO DEMOSTRACIÓN: datos solo en este navegador. Entra con usuario <b>admin</b> y contraseña <b>admin</b>.</div>
+
+<form id="login">
+  <label for="u">Usuario</label>
+  <input id="u" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <label for="p">Contraseña</label>
+  <input id="p" type="password" autocomplete="current-password">
+  <p><button class="oro" type="submit" style="width:100%;font-size:20px;padding:14px">Entrar</button></p>
+</form>
+
+<div id="panel">
+  <div class="barra">
+    <span class="suave">Entraste como <b id="quien"></b></span>
+    <button id="salir" type="button">Salir</button>
+  </div>
+  <div id="msg" role="status" aria-live="polite"></div>
+
+  <h2>Cartas enviadas (<span id="cuenta">0</span>)</h2>
+  <div class="barra" style="margin-bottom:8px">
+    <span class="suave">Las más recientes primero.</span>
+    <span><button id="recargar" type="button">Actualizar</button> <button id="csv" class="oro" type="button">Exportar CSV</button></span>
+  </div>
+  <div class="tablaw"><table>
+    <thead><tr><th>Nombre</th><th>Media</th><th>Stats</th><th>Fecha</th><th></th></tr></thead>
+    <tbody id="filas"></tbody>
+  </table></div>
+
+  <h2>Lista de nombres</h2>
+  <p class="suave" style="margin-top:0">Los que salen en el desplegable de la página de los jugadores.</p>
+  <div class="chips" id="chips"></div>
+  <div class="fila"><input id="nuevo" type="text" maxlength="40" placeholder="Añadir un nombre" autocomplete="off"><button id="anadir" class="oro" type="button">Añadir</button></div>
+</div>
+</main>
+
+<script>
+// ====== AJUSTES (los dará el dueño del proyecto; vacíos = modo demostración) ======
+const SUPABASE_URL = "https://kcyzigeiidypkmgxqbas.supabase.co";   // ej.: "https://abcdxyz.supabase.co"
+const SUPABASE_ANON = "sb_publishable_3Curs-PhCNhURJlm5GcSIg_2garg9m5";  // clave «anon public» (NUNCA la service_role)
+// ===================================================================================
+
+const DEMO=!SUPABASE_URL||!SUPABASE_ANON;
+const NOMBRES_DEMO=["POCHI","SR. JHON","CHAMPI","POCHETA","LAZETA","ERSOSIO","CARTERO","PUCHEROS","J.I.V","PASCUAL","FELITRO","CHUSA","CLETUS","F. ANCELOTTI","DR. LIENDRE","BABY","MOREDA","JULIÁN TARIMAS","COMPADRE","MARQUE"];
+const $=id=>document.getElementById(id);
+const norm=s=>s.trim().replace(/\s+/g," ").toUpperCase();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let token=sessionStorage.getItem("pyp_tok")||"";
+
+function msg(t,tipo){const m=$("msg");m.className=t?tipo:"";m.textContent=t||""}
+
+// ---- Datos ----
+const LS="pyp_demo_equipo";
+const demoLeer=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch{return{}}};
+const demoGuardar=o=>localStorage.setItem(LS,JSON.stringify(o));
+async function rest(path,opt={}){
+  const r=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/"+path,{...opt,headers:{apikey:SUPABASE_ANON,...(token?{Authorization:"Bearer "+token}:{}),"Content-Type":"application/json",...(opt.headers||{})}});
+  if(r.status===401){token="";sessionStorage.removeItem("pyp_tok");mostrarLogin();throw new Error("sesion")}
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+const api={
+  async login(usuario,clave){
+    if(DEMO){if(usuario==="admin"&&clave==="admin")return"demo";throw new Error("malo")}
+    const r=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_ANON,"Content-Type":"application/json"},body:JSON.stringify({email:usuario+"@pyp.local",password:clave})});
+    if(!r.ok)throw new Error("malo");
+    return(await r.json()).access_token;
+  },
+  async cartas(){
+    if(DEMO){return Object.entries(demoLeer().cartas||{}).map(([nombre,c])=>({nombre,...c})).sort((a,b)=>b.actualizado.localeCompare(a.actualizado))}
+    return rest("cartas_equipo?select=nombre,media,stats,actualizado&order=actualizado.desc");
+  },
+  async borrarCarta(n){
+    if(DEMO){const d=demoLeer();if(d.cartas)delete d.cartas[n];demoGuardar(d);return}
+    await rest("cartas_equipo?nombre=eq."+encodeURIComponent(n),{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  },
+  async miembros(){
+    if(DEMO)return(demoLeer().miembros||NOMBRES_DEMO).slice().sort((a,b)=>a.localeCompare(b,"es"));
+    return(await rest("miembros?select=nombre&order=nombre")).map(x=>x.nombre);
+  },
+  async anadir(n){
+    if(DEMO){const d=demoLeer();d.miembros=d.miembros||NOMBRES_DEMO.slice();if(!d.miembros.includes(n))d.miembros.push(n);demoGuardar(d);return}
+    await rest("miembros?on_conflict=nombre",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({nombre:n})});
+  },
+  async quitar(n){
+    if(DEMO){const d=demoLeer();d.miembros=(d.miembros||NOMBRES_DEMO).filter(x=>x!==n);demoGuardar(d);return}
+    await rest("miembros?nombre=eq."+encodeURIComponent(n),{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  }
+};
+
+// ---- Pantalla ----
+let CARTAS=[];
+const fmtFecha=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})};
+function mostrarLogin(){$("panel").style.display="none";$("login").style.display="block"}
+async function pintarCartas(){
+  CARTAS=await api.cartas();
+  $("cuenta").textContent=CARTAS.length;
+  $("filas").innerHTML=CARTAS.length?CARTAS.map((c,i)=>`<tr><td class="n">${esc(c.nombre)}</td><td class="m">${esc(c.media)}</td><td class="st">${(c.stats||[]).map(s=>`<span>${esc(s.n)} <b>${esc(s.v)}</b></span>`).join("")}</td><td class="fecha">${esc(fmtFecha(c.actualizado))}</td><td><button class="rojo" data-i="${i}" type="button">Borrar</button></td></tr>`).join(""):'<tr><td colspan="5" class="suave">Todavía no ha enviado nadie su carta.</td></tr>';
+}
+async function pintarMiembros(){
+  const l=await api.miembros();
+  $("chips").innerHTML=l.map((n,i)=>`<span class="chip">${esc(n)}<button class="rojo" data-m="${i}" type="button" aria-label="Quitar ${esc(n)}">✕</button></span>`).join("");
+  $("chips").dataset.l=JSON.stringify(l);
+}
+async function entrar(usuario){
+  $("login").style.display="none";$("panel").style.display="block";$("quien").textContent=usuario;
+  try{await pintarCartas();await pintarMiembros()}catch(e){if(e.message!=="sesion")msg("No se pudieron cargar los datos. Pulsa «Actualizar».","mal")}
+}
+$("login").onsubmit=async e=>{
+  e.preventDefault();
+  const u=$("u").value.trim().toLowerCase();
+  try{token=await api.login(u,$("p").value);sessionStorage.setItem("pyp_tok",token);sessionStorage.setItem("pyp_usr",u);$("p").value="";msg("");await entrar(u)}
+  catch{mostrarLogin();alert("Usuario o contraseña incorrectos.")}
+};
+$("salir").onclick=()=>{token="";sessionStorage.clear();mostrarLogin()};
+$("recargar").onclick=()=>pintarCartas().then(()=>msg("Actualizado.","ok")).catch(()=>msg("No se pudo actualizar.","mal"));
+$("filas").onclick=async e=>{
+  const b=e.target.closest("button[data-i]");if(!b)return;
+  const c=CARTAS[+b.dataset.i];
+  if(!confirm("¿Borrar el envío de "+c.nombre+"? No se puede deshacer."))return;
+  try{await api.borrarCarta(c.nombre);await pintarCartas();msg("Borrado el envío de "+c.nombre+".","ok")}catch{msg("No se pudo borrar.","mal")}
+};
+$("chips").onclick=async e=>{
+  const b=e.target.closest("button[data-m]");if(!b)return;
+  const n=JSON.parse($("chips").dataset.l)[+b.dataset.m];
+  if(!confirm("¿Quitar «"+n+"» de la lista de nombres? (Su carta enviada no se borra.)"))return;
+  try{await api.quitar(n);await pintarMiembros();msg("Quitado «"+n+"».","ok")}catch{msg("No se pudo quitar.","mal")}
+};
+$("anadir").onclick=async()=>{
+  const n=norm($("nuevo").value);if(!n)return;
+  try{await api.anadir(n);$("nuevo").value="";await pintarMiembros();msg("Añadido «"+n+"».","ok")}catch{msg("No se pudo añadir.","mal")}
+};
+$("csv").onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const f=["nombre;media;stats;fecha",...CARTAS.map(c=>[q(c.nombre),c.media,q((c.stats||[]).map(s=>s.n+"="+s.v).join(" ")),q(fmtFecha(c.actualizado))].join(";"))];
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+f.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  a.download="cartas_equipo.csv";document.body.appendChild(a);a.click();a.remove();
+};
+if(DEMO)$("demo").style.display="block";
+if(token&&(DEMO||token)){entrar(sessionStorage.getItem("pyp_usr")||"admin")}
+</script>
+</body>
+</html>
