@@ -24,6 +24,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 #cab{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 14px 13px;background:var(--marino);box-shadow:inset 0 -5px var(--rojo)}
 #cab img{height:42px;width:auto}#cab h1{margin:0;font-size:27px;line-height:1;white-space:nowrap;letter-spacing:.01em}
 #cab .quien{margin-left:auto;min-width:0;max-width:48%;min-height:40px;padding:0 14px;border:1px solid #2c3a6b;border-radius:20px;background:rgba(255,255,255,.06);font:800 19px/1 'PyP Letra',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* flecha de volver */
+.volver::before{content:'';display:inline-block;flex:none;width:9px;height:9px;margin:0 9px 1px 3px;border:solid currentColor;border-width:0 0 3px 3px;transform:rotate(45deg)}
 main.pag{max-width:1180px;margin:0 auto;padding:18px 14px 150px}
 h2{margin:0 0 4px;font-size:30px;line-height:1.05}
 .suave{color:var(--gris);font-size:16px;margin:4px 0 12px}
@@ -129,7 +131,7 @@ html.tecla .hoja .pieH{display:none}
 </style>
 </head>
 <body>
-<header id="cab"><img src="equipo_datos/escudo.webp" alt="Pirry y Pat FC" width="32" height="42"><h1>PIRRY Y PAT FC</h1><button id="chip" class="quien" type="button" hidden aria-label="Cambiar de nombre"></button></header>
+<header id="cab"><img src="equipo_datos/escudo.webp" alt="Pirry y Pat FC" width="32" height="42"><h1>PIRRY Y PAT FC</h1><button id="chip" class="quien volver" type="button" hidden></button></header>
 
 <main class="pag">
   <div id="demo"></div>
@@ -303,7 +305,7 @@ $('nuevo').onkeydown = e => { if (e.key === 'Enter') $('anadir').click(); };
 async function elegir(nombre) {
   votante = nombre; ls.set(CLAVE_QUIEN, nombre); msg(''); mias = {}; sucio = ls.get(kBorrador(nombre), {});
   for (const k of Object.keys(sucio)) if (!porNombre[k]) delete sucio[k];
-  $('pQuien').hidden = true; $('pCartas').hidden = false; $('barra').hidden = false; $('chip').hidden = false; $('chip').textContent = nombre; scrollTo(0, 0);
+  $('pQuien').hidden = true; $('pCartas').hidden = false; $('barra').hidden = false; $('chip').hidden = false; $('chip').textContent = nombre; $('chip').setAttribute('aria-label', 'Volver a elegir quién eres. Ahora eres ' + nombre); scrollTo(0, 0);
   mias = ls.get(kEnviado(nombre), {}); pintar();      // lo último que se envió, mientras llega lo de la base de datos
   try { mias = await api.misOpiniones(nombre); ls.set(kEnviado(nombre), mias); }
   catch { if (!Object.keys(mias).length) msg('No se pudo cargar lo que enviaste antes. Puedes seguir cambiando números.', 'mal'); }
