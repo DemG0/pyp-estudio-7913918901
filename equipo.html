@@ -2,194 +2,431 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pirry y Pat FC · Tu carta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b1533">
+<meta name="robots" content="noindex">
+<title>Pirry y Pat FC · Las cartas del equipo</title>
+<link rel="icon" href="equipo_datos/escudo.webp">
+<link rel="preload" href="equipo_datos/letra.ttf" as="font" type="font/ttf" crossorigin>
 <style>
-:root{--fondo:#0b1b3a;--panel:#14284f;--borde:#3c5a95;--texto:#fff;--suave:#c9d6f2;--oro:#ffd24a;--ok:#4be08a;--mal:#ff7a7a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--fondo);color:var(--texto);font:20px/1.4 system-ui,Segoe UI,Arial,sans-serif;padding:16px}
-main{max-width:560px;margin:0 auto}
-h1{font-size:28px;margin:4px 0 4px}
-p{margin:6px 0}
-.suave{color:var(--suave);font-size:18px}
-#demo{display:none;background:#ffd24a;color:#1b1400;font-weight:700;padding:10px 14px;border-radius:10px;margin:10px 0}
-label{display:block;font-weight:700;margin:18px 0 6px}
-select,input,button{font:inherit;color:inherit}
-select,input[type=text],input[type=number]{width:100%;background:#fff;color:#0b1b3a;border:3px solid var(--borde);border-radius:12px;padding:12px 14px;font-weight:600}
-input:focus,select:focus,button:focus-visible{outline:4px solid var(--oro);outline-offset:2px}
-button{cursor:pointer;border:0;border-radius:12px;padding:14px 18px;font-weight:800;background:var(--panel);border:3px solid var(--borde)}
-button.grande{width:100%;background:var(--oro);color:#1b1400;border-color:var(--oro);font-size:24px;padding:16px;margin-top:18px}
-button:disabled{opacity:.5;cursor:default}
-#nuevoBox{display:none;margin-top:10px}
-#nuevoBox .fila{display:flex;gap:10px}
-#nuevoBox button{white-space:nowrap}
-#form{display:none}
-.num{display:flex;align-items:center;gap:10px;margin:8px 0}
-.num span{flex:1;font-weight:800;letter-spacing:.5px}
-.num input{width:110px;text-align:center;font-size:26px}
-.num input.mal{border-color:var(--mal);background:#ffe3e3}
-#msg{min-height:1.5em;margin-top:14px;font-weight:800;font-size:22px;padding:10px 14px;border-radius:12px;display:none}
-#msg.ok{display:block;background:#0e3a22;color:var(--ok);border:3px solid var(--ok)}
-#msg.mal{display:block;background:#4a1414;color:#ffb0b0;border:3px solid var(--mal)}
-/* Carta dibujada con CSS (arte propio, sin fotos) */
-.carta{position:relative;width:240px;height:340px;margin:16px auto 6px;border-radius:22px 22px 60px 60px/22px 22px 40px 40px;background:linear-gradient(160deg,#fff1b8 0%,#f0c24a 45%,#b98412 100%);color:#2a1c00;box-shadow:0 10px 28px #0009,inset 0 0 0 4px #fff3c8,inset 0 0 0 7px #8a5f08;overflow:hidden}
-.carta .media{position:absolute;left:22px;top:22px;font:700 54px/1 Oswald,Impact,"Arial Narrow",sans-serif}
-.carta .pos{position:absolute;left:24px;top:80px;font-weight:800;font-size:18px;letter-spacing:1px}
-.carta .dor{position:absolute;left:24px;top:104px;font-weight:700;font-size:15px}
-.carta .sil{position:absolute;right:16px;top:20px;width:120px;height:130px;border-radius:50% 50% 38% 38%;background:radial-gradient(circle at 50% 30%,#6b4a08 0 22%,transparent 23%),linear-gradient(#6b4a08,#6b4a08) 50% 100%/80% 42% no-repeat;opacity:.28}
-.carta .nom{position:absolute;left:0;right:0;top:158px;text-align:center;font-weight:900;font-size:24px;letter-spacing:1.5px;text-transform:uppercase;padding:0 10px;white-space:nowrap;overflow:hidden}
-.carta .raya{position:absolute;left:30px;right:30px;top:194px;height:3px;background:#8a5f08;opacity:.7}
-.carta .st{position:absolute;left:24px;right:24px;top:206px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
-.carta .st div{display:flex;gap:7px;align-items:baseline;font-weight:800;font-size:17px}
-.carta .st b{font:700 22px/1 Oswald,Impact,"Arial Narrow",sans-serif;min-width:30px;text-align:right}
-.carta .st i{font-style:normal;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-footer{margin:30px 0 10px;color:var(--suave);font-size:16px;text-align:center}
+@font-face{font-family:'PyP Letra';font-weight:800;font-display:swap;src:url(equipo_datos/letra.ttf)}
+@font-face{font-family:'PyP Num';font-weight:700;font-display:swap;src:url(equipo_datos/numeros.ttf)}
+:root{--marino:#0b1533;--rojo:#c8142f;--hueso:#f4f1e9;--oro:#e9dcb4;--tinta:#1b1710;--fondo:#07070a;--caja:#1b1b22;--linea:#3a3a46;--gris:#b5b1a7;--ok:#a9dfbd;--mal:#ffb4b4;--azul:#8fc0ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--fondo);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--fondo);color:var(--hueso);font:500 17px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+h1,h2,h3,.letra{font-family:'PyP Letra','Big Shoulders Display','Arial Narrow',sans-serif;font-weight:800}
+.num{font-family:'PyP Num',Oswald,'Arial Narrow',sans-serif;font-weight:700}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+/* barra de arriba, como la del estudio */
+#cab{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 14px 13px;background:var(--marino);box-shadow:inset 0 -5px var(--rojo)}
+#cab img{height:42px;width:auto}#cab h1{margin:0;font-size:27px;line-height:1;white-space:nowrap;letter-spacing:.01em}
+#cab .quien{margin-left:auto;min-width:0;max-width:48%;min-height:40px;padding:0 14px;border:1px solid #2c3a6b;border-radius:20px;background:rgba(255,255,255,.06);font:800 19px/1 'PyP Letra',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main.pag{max-width:1180px;margin:0 auto;padding:18px 14px 150px}
+h2{margin:0 0 4px;font-size:30px;line-height:1.05}
+.suave{color:var(--gris);font-size:16px;margin:4px 0 12px}
+/* botones: oscuros, y el principal en crema */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:1px solid var(--linea);border-radius:12px;background:var(--caja);color:var(--hueso);font:800 20px/1 'PyP Letra',sans-serif;letter-spacing:.02em;text-decoration:none}
+.bt:active{transform:scale(.98)}
+.bt.fuerte{background:var(--oro);border-color:var(--oro);color:var(--tinta)}
+.bt.mini{min-height:40px;padding:0 13px;font-size:17px;border-radius:20px}
+.bt.peligro{background:#2a1316;border-color:#6b2a31;color:var(--mal)}
+.bt:disabled{opacity:.45;cursor:default;transform:none}
+.aviso-demo{margin:0 0 14px;padding:9px 14px;border:1px dashed var(--oro);border-radius:10px;color:var(--oro);font-size:15px}
+/* rejilla de cartas */
+.rej{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+@media(min-width:560px){.rej{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:860px){.rej{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px}}
+@media(min-width:1100px){.rej{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.rej.chica{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:700px){.rej.chica{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1000px){.rej.chica{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.cartita{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:center}
+.cartita img{display:block;width:100%;height:auto;aspect-ratio:360/498;filter:drop-shadow(0 8px 10px rgba(0,0,0,.65));transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}
+.cartita:active img{transform:scale(.965)}
+@media(hover:hover){.cartita:hover img{transform:translateY(-3px)}}
+.cartita.tuya img{filter:drop-shadow(0 0 5px rgba(233,220,180,.95)) drop-shadow(0 0 16px rgba(233,220,180,.35)) drop-shadow(0 8px 10px rgba(0,0,0,.65))}
+.marca{display:block;min-height:24px;margin-top:5px}
+.marca b{display:inline-block;max-width:100%;padding:2px 10px 1px;border-radius:12px;background:#24242d;color:var(--gris);font:800 15px/1.35 'PyP Letra',sans-serif;letter-spacing:.04em;white-space:nowrap}
+.marca b.t{background:var(--oro);color:var(--tinta)}
+.marca b.s{background:#3a1d22;color:var(--mal)}
+.marca b.e{background:#16301f;color:var(--ok)}
+.cargando{opacity:.55}
+/* barra de abajo con el botón de enviar */
+#barra{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0d0d12;border-top:1px solid var(--linea)}
+#barra .in{max-width:640px;margin:0 auto}
+#barra .bt{width:100%;min-height:54px;font-size:23px}
+#msg{display:none;margin:0 0 9px;padding:9px 13px;border-radius:10px;font-weight:600;font-size:16px;line-height:1.3}
+#msg.ok{display:block;background:#10281a;color:var(--ok);border:1px solid #2c5a3d}
+#msg.mal{display:block;background:#2a1316;color:var(--mal);border:1px solid #6b2a31}
+#msg.info{display:block;background:var(--caja);color:var(--hueso);border:1px solid var(--linea)}
+/* la carta grande */
+.hoja{position:fixed;left:0;right:0;top:var(--vt,0px);z-index:20;display:none;flex-direction:column;height:var(--vh,100dvh);background:radial-gradient(ellipse at 50% 38%,#2a2833 0%,#07070a 76%)}
+.hoja.ab{display:flex}
+.hoja .cabH{flex:none;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 11px;background:var(--marino);box-shadow:inset 0 -4px var(--rojo)}
+.hoja .cabH .tt{flex:1;min-width:0;text-align:center;line-height:1.05}
+.hoja .cabH .tt b{display:block;font:800 24px/1 'PyP Letra',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hoja .cabH .tt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#c6cbdc}
+.hoja .cabH button{flex:none;width:46px;height:46px;border:0;border-radius:12px;background:rgba(255,255,255,.08);font:800 34px/1 'PyP Letra',sans-serif}
+.hoja .cabH #hCerrar{font-size:24px}
+.hoja .cabH button:disabled{opacity:.3}
+.hoja .cuerpoH{flex:1;min-height:0;display:flex;flex-direction:column}
+.hoja .vista{position:relative;flex:1 1 0;min-height:110px}
+.hoja .vista .bt{position:absolute;left:10px;top:10px;z-index:2}
+.hoja .cargaH{position:absolute;inset:0;display:grid;place-items:center;color:var(--gris);pointer-events:none}
+.hoja .panelH{flex:none;max-height:64%;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 8px;background:#101016;border-top:1px solid var(--linea)}
+.hoja .pieH{flex:none;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#101016}
+.hoja .pieH .bt{flex:1;padding:0 8px;font-size:19px;white-space:nowrap}
+.hoja .pieH .bt.fuerte{flex:1.2;font-size:22px}
+html.tecla .hoja .pieH{display:none}
+@media(min-width:900px){.hoja .cuerpoH{flex-direction:row}.hoja .vista{flex:1 1 55%}.hoja .panelH{flex:0 0 440px;max-height:none;border-top:0;border-left:1px solid var(--linea);padding:16px}}
+/* los números */
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nums .mm{grid-column:1/-1}
+.cel{padding:7px 9px 9px;border:1px solid var(--linea);border-radius:12px;background:var(--caja)}
+.cel label{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font:800 16px/1.2 'PyP Letra',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--gris)}
+.cel label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cel label i{flex:none;font-style:normal;font-size:15px;color:var(--oro)}
+.cel label i.neg{color:var(--mal)}
+.ctl{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px;margin-top:4px}
+.ctl button{min-height:46px;border:1px solid var(--linea);border-radius:10px;background:#26262f;font:800 28px/1 'PyP Letra',sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.ctl button:active{background:var(--oro);color:var(--tinta);border-color:var(--oro)}
+.ctl input{width:100%;min-width:0;min-height:46px;padding:0;text-align:center;border:1px solid var(--linea);border-radius:10px;background:#0c0c11;color:var(--hueso);font:700 30px/1 'PyP Num',sans-serif}
+.ctl input:focus{border-color:var(--azul)}
+.ctl input.mal{border-color:#d44;background:#2a1316}
+.nums .mm .ctl{grid-template-columns:56px minmax(0,1fr) 56px}
+.nums .mm .ctl input{font-size:36px}
+.errN:empty{display:none}
+.errN{margin:6px 2px 0;color:var(--mal);font-size:15px;font-weight:600}
+/* móvil: apretado, para que los 7 números quepan sin deslizar aunque el navegador enseñe sus barras */
+@media(max-width:899px){
+  .hoja .panelH{padding:7px 10px 2px}.hoja .pieH{padding-top:8px}.nums{gap:6px}
+  .cel{padding:3px 6px 6px}.cel label{font-size:15px;padding:0 3px}.ctl{margin-top:1px}.ctl button,.ctl input{min-height:44px}
+  .nums .mm{display:grid;grid-template-columns:minmax(0,1fr) 62%;align-items:center;padding:5px 6px}.nums .mm label{font-size:21px}.nums .mm label i{font-size:17px;padding-right:8px}.nums .mm .ctl{margin:0;grid-template-columns:52px minmax(0,1fr) 52px}.nums .mm .ctl input{font-size:32px}
+}
+@media(max-width:899px) and (orientation:landscape) and (max-height:500px){.hoja .cuerpoH{flex-direction:row}.hoja .panelH{flex:0 0 56%;max-height:none}.hoja .cabH{padding-top:3px;padding-bottom:7px}.hoja .cabH button{height:40px}.hoja .pieH{padding-top:4px;padding-bottom:4px}}
+#carta text.pulso{animation:pulso .3s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:50% 60%}
+@keyframes pulso{0%{transform:scale(1)}38%{transform:scale(1.17)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){/* móvil: apretado, para que los 7 números quepan sin deslizar aunque el navegador enseñe sus barras */
+@media(max-width:899px){
+  .hoja .panelH{padding:7px 10px 2px}.hoja .pieH{padding-top:8px}.nums{gap:6px}
+  .cel{padding:3px 6px 6px}.cel label{font-size:15px;padding:0 3px}.ctl{margin-top:1px}.ctl button,.ctl input{min-height:44px}
+  .nums .mm{display:grid;grid-template-columns:minmax(0,1fr) 62%;align-items:center;padding:5px 6px}.nums .mm label{font-size:21px}.nums .mm label i{font-size:17px;padding-right:8px}.nums .mm .ctl{margin:0;grid-template-columns:52px minmax(0,1fr) 52px}.nums .mm .ctl input{font-size:32px}
+}
+@media(max-width:899px) and (orientation:landscape) and (max-height:500px){.hoja .cuerpoH{flex-direction:row}.hoja .panelH{flex:0 0 56%;max-height:none}.hoja .cabH{padding-top:3px;padding-bottom:7px}.hoja .cabH button{height:40px}.hoja .pieH{padding-top:4px;padding-bottom:4px}}
+#carta text.pulso{animation:none}.cartita img{transition:none}}
+
+.nuevo{position:absolute;right:6%;top:3%;min-width:34px;padding:3px 8px 1px;border-radius:14px;background:var(--oro);color:var(--tinta);font:700 20px/1.2 'PyP Num',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.nuevo.s{background:var(--rojo);color:#fff}
+.otros{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.fila{display:flex;gap:8px;max-width:460px}
+.fila input{flex:1;min-width:0;min-height:46px;padding:0 14px;border:1px solid var(--linea);border-radius:12px;background:#0c0c11;color:var(--hueso);font:600 18px system-ui,sans-serif}
+.pie-quien{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.aparte{margin-top:34px;padding-top:16px;border-top:1px solid #1d1d25;color:var(--gris);font-size:15px}
+.cuenta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
 </style>
 </head>
 <body>
-<main>
-<h1>⚽ Pirry y Pat FC</h1>
-<p class="suave">Pon los números de tu carta y pulsa «Enviar».</p>
-<div id="demo">MODO DEMOSTRACIÓN: lo que pongas se guarda solo en este navegador.</div>
+<header id="cab"><img src="equipo_datos/escudo.webp" alt="Pirry y Pat FC" width="32" height="42"><h1>PIRRY Y PAT FC</h1><button id="chip" class="quien" type="button" hidden aria-label="Cambiar de nombre"></button></header>
 
-<label for="quien">1. ¿Quién eres?</label>
-<select id="quien"><option value="">Cargando…</option></select>
-<p><button id="noEstoy" type="button">No estoy en la lista</button></p>
-<div id="nuevoBox">
-  <label for="nuevo" style="margin-top:0">Escribe tu nombre</label>
-  <div class="fila"><input id="nuevo" type="text" maxlength="40" autocomplete="off" placeholder="Tu nombre"><button id="anadir" type="button">Añadir</button></div>
-</div>
+<main class="pag">
+  <div id="demo"></div>
+  <section id="pQuien" hidden>
+    <h2>¿Quién eres?</h2>
+    <p class="suave">Toca tu carta. Después verás las 20 y podrás cambiar los números como tú los ves.</p>
+    <div class="rej chica" id="rejQuien"></div>
+    <div class="otros" id="otros"></div>
+    <div class="pie-quien"><button id="noEstoy" class="bt" type="button">Mi nombre no está</button></div>
+    <div id="nuevoBox" class="fila" style="margin-top:12px" hidden><input id="nuevo" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Tu nombre"><button id="anadir" class="bt fuerte" type="button">Añadir</button></div>
+    <p class="aparte">¿Eres el admin? <a class="bt mini" href="equipo_admin.html" style="margin-left:6px">Entrar como admin</a></p>
+  </section>
 
-<div id="form">
-  <label style="margin-bottom:0">2. Tus números (de 1 a 99)</label>
-  <div class="num"><span>MEDIA</span><input id="media" type="number" inputmode="numeric" min="1" max="99"></div>
-  <div id="stats"></div>
-
-  <div class="carta" id="carta" aria-label="Vista previa de tu carta">
-    <div class="media" id="cMedia">--</div><div class="pos" id="cPos"></div><div class="dor" id="cDor"></div>
-    <div class="sil"></div>
-    <div class="nom" id="cNom"></div><div class="raya"></div>
-    <div class="st" id="cSt"></div>
-  </div>
-  <p class="suave" style="text-align:center;margin-top:0">Así se verá tu carta (vista previa).</p>
-
-  <button id="enviar" class="grande" type="button">Enviar</button>
-  <div id="msg" role="status" aria-live="polite"></div>
-</div>
-<footer>Solo cambias los números. El resto de la carta lo hace el equipo.</footer>
+  <section id="pCartas" hidden>
+    <h2>Las cartas del equipo</h2>
+    <p class="suave">Toca la que quieras cambiar. Solo cambian los números (de 1 a 99). Cambia las que quieras y envíalas todas de una vez.</p>
+    <div class="rej" id="rej"></div>
+  </section>
 </main>
 
+<div id="barra" hidden><div class="in"><div id="msg" role="status" aria-live="polite"></div><button id="enviar" class="bt fuerte" type="button">Enviar mis números</button></div></div>
+
+<div id="hoja" class="hoja" role="dialog" aria-modal="true" aria-labelledby="hT">
+  <div class="cabH"><button id="hAnt" type="button" aria-label="Carta anterior">‹</button><div class="tt"><b id="hT"></b><span id="hS"></span></div><button id="hSig" type="button" aria-label="Carta siguiente">›</button><button id="hCerrar" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="cuerpoH">
+    <div class="vista">
+      <div id="escena"><div id="sombra"></div><div id="carta"><div id="cantos"></div><div id="frente" class="capa cara"></div><div id="dorso" class="capa cara"></div></div></div>
+      <button id="girar" class="bt mini" type="button">Girar</button>
+      <div class="cargaH" id="cargaH">Cargando la carta…</div>
+    </div>
+    <div class="panelH"><div class="nums" id="nums"></div><p class="errN" id="errN" role="alert"></p></div>
+  </div>
+  <div class="pieH"><button id="hOrig" class="bt" type="button">Números originales</button><button id="hListo" class="bt fuerte" type="button">Listo</button></div>
+</div>
+
 <script>
-// ====== AJUSTES (los dará el dueño del proyecto; vacíos = modo demostración) ======
-const SUPABASE_URL = "https://kcyzigeiidypkmgxqbas.supabase.co";   // ej.: "https://abcdxyz.supabase.co"
-const SUPABASE_ANON = "sb_publishable_3Curs-PhCNhURJlm5GcSIg_2garg9m5";  // clave «anon public» (NUNCA la service_role)
-// ===================================================================================
+// ====== lo que comparten equipo.html y equipo_admin.html ======
+const SUPABASE_URL="https://kcyzigeiidypkmgxqbas.supabase.co", SUPABASE_ANON="sb_publishable_3Curs-PhCNhURJlm5GcSIg_2garg9m5";
+const JUGADORES=[{"id":"pochi","n":"POCHI","d":1,"p":"POR","m":85,"s":[["EST",79],["PAR",90],["SAQ",65],["REF",85],["VEL",5],["PICHA",1]],"pais":"AN","tipo":"r1","foto":"DfnhEsvDA4__01"},{"id":"srjhon","n":"SR. JHON","d":5,"p":"DFC","m":84,"s":[["RIT",74],["TIR",45],["PAS",82],["REG",75],["DEF",86],["BIGOTE",99]],"pais":"IT","tipo":"r1","foto":"DfnhEsvDA4__06"},{"id":"champi","n":"CHAMPI","d":6,"p":"DFC","m":88,"s":[["RIT",70],["TIR",65],["PAS",88],["REG",74],["DEF",90],["KUBO",99]],"pais":"AN","tipo":"r1","foto":"DfqHqvPDGTK_05"},{"id":"pocheta","n":"POCHETA","d":8,"p":"ED","m":88,"s":[["RIT",88],["TIR",85],["PAS",76],["REG",90],["DEF",45],["PELO",99]],"pais":"AR","tipo":"r1","foto":"DfqHqvPDGTK_07"},{"id":"lazetaofficial","n":"LAZETA","d":10,"p":"MCO","m":90,"s":[["RIT",68],["TIR",85],["PAS",86],["REG",96],["RR",1],["CROQUETA",99]],"pais":"ES","tipo":"r1","foto":"DfnhEsvDA4__09"},{"id":"ersosio","n":"ERSOSIO","d":11,"p":"EI","m":94,"s":[["RIT",96],["TIR",94],["PAS",86],["REG",89],["DEF",76],["PAAAM",99]],"pais":"GITANA","tipo":"r1","foto":"DfnhEsvDA4__07"},{"id":"pat","n":"CARTERO","d":14,"p":"DFC","m":87,"s":[["RIT",68],["TIR",76],["PAS",84],["REG",87],["DEF",90],["CAPI",99]],"pais":"ES","tipo":"r1","foto":"DfscMIBDCne_05"},{"id":"pucheros","n":"PUCHEROS","d":17,"p":"CAI","m":85,"s":[["RIT",88],["TIR",73],["PAS",85],["REG",80],["DEF",85],["BANDA",99]],"pais":"ES","tipo":"r1","foto":"DfnhEsvDA4__05"},{"id":"jiv","n":"J.I.V","d":19,"p":"DC","m":78,"s":[["RIT",46],["TIR",86],["PAS",80],["REG",86],["DEF",1],["AURA",99]],"pais":"ES","tipo":"r1","foto":"DfnhEsvDA4__02"},{"id":"pascual","n":"PASCUAL","d":22,"p":"MCD","m":90,"s":[["RIT",76],["TIR",62],["PAS",92],["REG",87],["DEF",90],["FIS",86]],"pais":"ES","tipo":"r1","foto":"DfnhEsvDA4__03"},{"id":"felitro","n":"FELITRO","d":23,"p":"????","m":81,"s":[["RIT",76],["TIR",83],["PAS",64],["REG",80],["DEF",60],["LITRO",99]],"pais":"AN","tipo":"r1","foto":"DfqHqvPDGTK_06"},{"id":"chusa","n":"CHUSA","d":24,"p":"LI","m":85,"s":[["RIT",80],["TIR",82],["PAS",86],["REG",81],["DEF",65],["MONONUCLEOSO",99]],"pais":"ES","tipo":"r1","foto":"DfqHqvPDGTK_03"},{"id":"cletus","n":"CLETUS","d":30,"p":"MC","m":90,"s":[["RIT",65],["TIR",84],["PAS",96],["REG",88],["ALTURA",30],["FIS",50]],"pais":"CH","tipo":"r1","foto":"DfnhEsvDA4__08"},{"id":"fancelotti","n":"F. ANCELOTTI","d":42,"p":"DC","m":87,"s":[["RIT",80],["TIR",88],["PAS",84],["REG",45],["DEF",71],["BEA",1]],"pais":"US","tipo":"r1","foto":"DfnhEsvDA4__04"},{"id":"drliendre","n":"DR. LIENDRE","d":77,"p":"DFC","m":80,"s":[["RIT",60],["TIR",30],["PAS",55],["REG",40],["DEF",90],["PAU..",99]],"pais":"ES","tipo":"r1","foto":"DfqHqvPDGTK_04"},{"id":"baby","n":"BABY","d":99,"p":"MI","m":80,"s":[["RIT",92],["TIR",30],["PAS",81],["REG",70],["DEF",60],["EGG",1]],"pais":"ES","tipo":"r1","foto":"DfqHqvPDGTK_02"},{"id":"moreda","n":"MOREDA","d":null,"p":"ENT","m":92,"s":[["IQ",90],["TAC",96],["CHAPA",99],["HIS",92],["INT",70],["ROD",1]],"pais":"ES","tipo":"r1","foto":"DfndSPKDF9r_01"},{"id":"julian","n":"JULIÁN TARIMAS","d":null,"p":"ENT","m":82,"s":[["IQ",75],["TAC",70],["CHAPA",88],["INT",99],["SUELOS",99],["CAMBIOS",75]],"pais":"MA","tipo":"r1","foto":"DfndSPKDF9r_02"},{"id":"delegado","n":"COMPADRE","d":null,"p":"DEL","m":80,"s":[["IQ",87],["TAC",60],["CHAPA",70],["CUÑAO",90],["INT",55],["RON",99]],"pais":"ES","tipo":"r1","foto":"DfndSPKDF9r_03"},{"id":"analista","n":"MARQUE","d":null,"p":"ASO","m":82,"s":[["IQ",99],["TAC",70],["CHAPA",80],["NEW",99],["INT",65],["BET",80]],"pais":"AN","tipo":"r1","foto":"DfndSPKDF9r_04"}];
+const DATOS_JSON=[{"id":"pochi","nombre":"POCHI","dorsal":1,"posicion":"POR","media":85,"stats":{"EST":79,"PAR":90,"SAQ":65,"REF":85,"VEL":5,"PICHA":1},"pais":"AN","tipo":"r1","rareza":"oro_raro","foto":"DfnhEsvDA4__01","hecha":true,"provisional":false},{"id":"srjhon","nombre":"SR. JHON","dorsal":5,"posicion":"DFC","media":84,"stats":{"RIT":74,"TIR":45,"PAS":82,"REG":75,"DEF":86,"BIGOTE":99},"pais":"IT","tipo":"r1","rareza":"oro_raro","foto":"DfnhEsvDA4__06","hecha":true,"provisional":false},{"id":"champi","nombre":"CHAMPI","dorsal":6,"posicion":"DFC","media":88,"stats":{"RIT":70,"TIR":65,"PAS":88,"REG":74,"DEF":90,"KUBO":99},"pais":"AN","tipo":"r1","rareza":"oro_raro","foto":"DfqHqvPDGTK_05","hecha":true,"provisional":false},{"id":"pocheta","nombre":"POCHETA","dorsal":8,"posicion":"ED","media":88,"stats":{"RIT":88,"TIR":85,"PAS":76,"REG":90,"DEF":45,"PELO":99},"pais":"AR","tipo":"r1","rareza":"oro_raro","foto":"DfqHqvPDGTK_07","hecha":true,"provisional":false},{"id":"lazetaofficial","nombre":"LAZETA","dorsal":10,"posicion":"MCO","media":90,"stats":{"RIT":68,"TIR":85,"PAS":86,"REG":96,"RR":1,"CROQUETA":99},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfnhEsvDA4__09","hecha":true,"provisional":false},{"id":"ersosio","nombre":"ERSOSIO","dorsal":11,"posicion":"EI","media":94,"stats":{"RIT":96,"TIR":94,"PAS":86,"REG":89,"DEF":76,"PAAAM":99},"pais":"GITANA","tipo":"r1","rareza":"oro_raro","foto":"DfnhEsvDA4__07","hecha":true,"provisional":false},{"id":"pat","nombre":"CARTERO","dorsal":14,"posicion":"DFC","media":87,"stats":{"RIT":68,"TIR":76,"PAS":84,"REG":87,"DEF":90,"CAPI":99},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfscMIBDCne_05","hecha":true,"provisional":false},{"id":"pucheros","nombre":"PUCHEROS","dorsal":17,"posicion":"CAI","media":85,"stats":{"RIT":88,"TIR":73,"PAS":85,"REG":80,"DEF":85,"BANDA":99},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfnhEsvDA4__05","hecha":true,"provisional":false},{"id":"jiv","nombre":"J.I.V","dorsal":19,"posicion":"DC","media":78,"stats":{"RIT":46,"TIR":86,"PAS":80,"REG":86,"DEF":1,"AURA":99},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfnhEsvDA4__02","hecha":true,"provisional":false},{"id":"pascual","nombre":"PASCUAL","dorsal":22,"posicion":"MCD","media":90,"stats":{"RIT":76,"TIR":62,"PAS":92,"REG":87,"DEF":90,"FIS":86},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfnhEsvDA4__03","hecha":true,"provisional":false},{"id":"felitro","nombre":"FELITRO","dorsal":23,"posicion":"????","media":81,"stats":{"RIT":76,"TIR":83,"PAS":64,"REG":80,"DEF":60,"LITRO":99},"pais":"AN","tipo":"r1","rareza":"oro_raro","foto":"DfqHqvPDGTK_06","hecha":true,"provisional":false},{"id":"chusa","nombre":"CHUSA","dorsal":24,"posicion":"LI","media":85,"stats":{"RIT":80,"TIR":82,"PAS":86,"REG":81,"DEF":65,"MONONUCLEOSO":99},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfqHqvPDGTK_03","hecha":true,"provisional":false},{"id":"cletus","nombre":"CLETUS","dorsal":30,"posicion":"MC","media":90,"stats":{"RIT":65,"TIR":84,"PAS":96,"REG":88,"ALTURA":30,"FIS":50},"pais":"CH","tipo":"r1","rareza":"oro_raro","foto":"DfnhEsvDA4__08","hecha":true,"provisional":false},{"id":"fancelotti","nombre":"F. ANCELOTTI","dorsal":42,"posicion":"DC","media":87,"stats":{"RIT":80,"TIR":88,"PAS":84,"REG":45,"DEF":71,"BEA":1},"pais":"US","tipo":"r1","rareza":"oro_raro","foto":"DfnhEsvDA4__04","hecha":true,"provisional":false},{"id":"drliendre","nombre":"DR. LIENDRE","dorsal":77,"posicion":"DFC","media":80,"stats":{"RIT":60,"TIR":30,"PAS":55,"REG":40,"DEF":90,"PAU..":99},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfqHqvPDGTK_04","hecha":true,"provisional":false},{"id":"baby","nombre":"BABY","dorsal":99,"posicion":"MI","media":80,"stats":{"RIT":92,"TIR":30,"PAS":81,"REG":70,"DEF":60,"EGG":1},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfqHqvPDGTK_02","hecha":true,"provisional":false},{"id":"moreda","nombre":"MOREDA","dorsal":null,"posicion":"ENT","media":92,"stats":{"IQ":90,"TAC":96,"CHAPA":99,"HIS":92,"INT":70,"ROD":1},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfndSPKDF9r_01","hecha":true,"provisional":false},{"id":"julian","nombre":"JULIÁN TARIMAS","dorsal":null,"posicion":"ENT","media":82,"stats":{"IQ":75,"TAC":70,"CHAPA":88,"INT":99,"SUELOS":99,"CAMBIOS":75},"pais":"MA","tipo":"r1","rareza":"oro_raro","foto":"DfndSPKDF9r_02","hecha":true,"provisional":false},{"id":"delegado","nombre":"COMPADRE","dorsal":null,"posicion":"DEL","media":80,"stats":{"IQ":87,"TAC":60,"CHAPA":70,"CUÑAO":90,"INT":55,"RON":99},"pais":"ES","tipo":"r1","rareza":"oro_raro","foto":"DfndSPKDF9r_03","hecha":true,"provisional":false},{"id":"analista","nombre":"MARQUE","dorsal":null,"posicion":"ASO","media":82,"stats":{"IQ":99,"TAC":70,"CHAPA":80,"NEW":99,"INT":65,"BET":80},"pais":"AN","tipo":"r1","rareza":"oro_raro","foto":"DfndSPKDF9r_04","hecha":true,"provisional":false}];
+// ?demo en la dirección = modo demostración: nada se guarda ni se borra en la base de datos real (se queda en este navegador)
+const DEMO = new URLSearchParams(location.search).has('demo') || !SUPABASE_URL || !SUPABASE_ANON;
+const $ = id => document.getElementById(id);
+const norm = s => s.trim().replace(/\s+/g, ' ').toUpperCase();
+const clave = s => norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const porId = Object.fromEntries(JUGADORES.map(j => [j.id, j])), porNombre = Object.fromEntries(JUGADORES.map(j => [j.n, j]));
+const valido = v => /^\d{1,2}$/.test(String(v).trim()) && +v >= 1 && +v <= 99;
+const media1 = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : 0;
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, del(k) { try { localStorage.removeItem(k); } catch { } } };
 
-const DATOS_BASE=[{"n":"POCHI","d":1,"p":"POR","m":85,"s":[["EST",79],["PAR",90],["SAQ",65],["REF",85],["VEL",5],["PICHA",1]]},{"n":"SR. JHON","d":5,"p":"DFC","m":84,"s":[["RIT",74],["TIR",45],["PAS",82],["REG",75],["DEF",86],["BIGOTE",99]]},{"n":"CHAMPI","d":6,"p":"DFC","m":88,"s":[["RIT",70],["TIR",65],["PAS",88],["REG",74],["DEF",90],["KUBO",99]]},{"n":"POCHETA","d":8,"p":"ED","m":88,"s":[["RIT",88],["TIR",85],["PAS",76],["REG",90],["DEF",45],["PELO",99]]},{"n":"LAZETA","d":10,"p":"MCO","m":90,"s":[["RIT",68],["TIR",85],["PAS",86],["REG",96],["RR",1],["CROQUETA",99]]},{"n":"ERSOSIO","d":11,"p":"EI","m":94,"s":[["RIT",96],["TIR",94],["PAS",86],["REG",89],["DEF",76],["PAAAM",99]]},{"n":"CARTERO","d":14,"p":"DFC","m":87,"s":[["RIT",68],["TIR",76],["PAS",84],["REG",87],["DEF",90],["CAPI",99]]},{"n":"PUCHEROS","d":17,"p":"CAI","m":85,"s":[["RIT",88],["TIR",73],["PAS",85],["REG",80],["DEF",85],["BANDA",99]]},{"n":"J.I.V","d":19,"p":"DC","m":78,"s":[["RIT",46],["TIR",86],["PAS",80],["REG",86],["DEF",1],["AURA",99]]},{"n":"PASCUAL","d":22,"p":"MCD","m":90,"s":[["RIT",76],["TIR",62],["PAS",92],["REG",87],["DEF",90],["FIS",86]]},{"n":"FELITRO","d":23,"p":"????","m":81,"s":[["RIT",76],["TIR",83],["PAS",64],["REG",80],["DEF",60],["LITRO",99]]},{"n":"CHUSA","d":24,"p":"LI","m":85,"s":[["RIT",80],["TIR",82],["PAS",86],["REG",81],["DEF",65],["MONONUCLEOSO",99]]},{"n":"CLETUS","d":30,"p":"MC","m":90,"s":[["RIT",65],["TIR",84],["PAS",96],["REG",88],["ALTURA",30],["FIS",50]]},{"n":"F. ANCELOTTI","d":42,"p":"DC","m":87,"s":[["RIT",80],["TIR",88],["PAS",84],["REG",45],["DEF",71],["BEA",1]]},{"n":"DR. LIENDRE","d":77,"p":"DFC","m":80,"s":[["RIT",60],["TIR",30],["PAS",55],["REG",40],["DEF",90],["PAU..",99]]},{"n":"BABY","d":99,"p":"MI","m":80,"s":[["RIT",92],["TIR",30],["PAS",81],["REG",70],["DEF",60],["EGG",1]]},{"n":"MOREDA","d":null,"p":"ENT","m":92,"s":[["IQ",90],["TAC",96],["CHAPA",99],["HIS",92],["INT",70],["ROD",1]]},{"n":"JULIÁN TARIMAS","d":null,"p":"ENT","m":82,"s":[["IQ",75],["TAC",70],["CHAPA",88],["INT",99],["SUELOS",99],["CAMBIOS",75]]},{"n":"COMPADRE","d":null,"p":"DEL","m":80,"s":[["IQ",87],["TAC",60],["CHAPA",70],["CUÑAO",90],["INT",55],["RON",99]]},{"n":"MARQUE","d":null,"p":"ASO","m":82,"s":[["IQ",99],["TAC",70],["CHAPA",80],["NEW",99],["INT",65],["BET",80]]}];
-const STATS_DEF=["RIT","TIR","PAS","REG","DEF","FIS"];
-const DEMO=!SUPABASE_URL||!SUPABASE_ANON;
-const $=id=>document.getElementById(id);
-const norm=s=>s.trim().replace(/\s+/g," ").toUpperCase();
-const clave=s=>norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-
-// ---- Capa de datos: Supabase por fetch, o localStorage en demostración ----
-const H=()=>({apikey:SUPABASE_ANON,"Content-Type":"application/json"});
-async function rest(path,opt={}){
-  const r=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/"+path,{...opt,headers:{...H(),...(opt.headers||{})}});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const t=await r.text();return t?JSON.parse(t):null;
+// ---- Base de datos (Supabase por fetch) o, en demostración, este navegador ----
+let token = '';
+async function rest(path, opt = {}) {
+  const ac = new AbortController(), reloj = setTimeout(() => ac.abort(), 15000);
+  try {
+    const r = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/' + path, { ...opt, signal: ac.signal, headers: { apikey: SUPABASE_ANON, ...(token ? { Authorization: 'Bearer ' + token } : {}), 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+    if (r.status === 401 || r.status === 403) { const e = new Error('sesion'); e.codigo = r.status; throw e; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const t = await r.text(); return t ? JSON.parse(t) : null;
+  } finally { clearTimeout(reloj); }
 }
-const LS="pyp_demo_equipo";
-const demoLeer=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch{return{}}};
-const demoGuardar=o=>localStorage.setItem(LS,JSON.stringify(o));
-const api={
-  async miembros(){
-    if(DEMO){const d=demoLeer();return d.miembros||DATOS_BASE.map(p=>p.n)}
-    return(await rest("miembros?select=nombre&order=nombre")).map(x=>x.nombre);
+const DL = 'pyp_demo_equipo', dl = () => ls.get(DL, {}), dg = o => ls.set(DL, o);
+const NOMBRES_BASE = JUGADORES.map(j => j.n);
+const api = {
+  async miembros() {
+    if (DEMO) return dl().miembros || NOMBRES_BASE.slice();
+    return (await rest('miembros?select=nombre&order=nombre')).map(x => x.nombre);
   },
-  async anadir(nombre){
-    if(DEMO){const d=demoLeer();d.miembros=d.miembros||DATOS_BASE.map(p=>p.n);if(!d.miembros.some(m=>clave(m)===clave(nombre)))d.miembros.push(nombre);demoGuardar(d);return}
-    await rest("miembros?on_conflict=nombre",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({nombre})});
+  async anadir(nombre) {
+    if (DEMO) { const d = dl(); d.miembros = d.miembros || NOMBRES_BASE.slice(); if (!d.miembros.some(m => clave(m) === clave(nombre))) d.miembros.push(nombre); dg(d); return; }
+    await rest('miembros?on_conflict=nombre', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ nombre }) });
   },
-  async carta(nombre){
-    if(DEMO)return(demoLeer().cartas||{})[nombre]||null;
-    const r=await rest("cartas_equipo?select=media,stats&nombre=eq."+encodeURIComponent(nombre));
-    return r[0]||null;
+  async quitar(n) {
+    if (DEMO) { const d = dl(); d.miembros = (d.miembros || NOMBRES_BASE).filter(x => x !== n); dg(d); return; }
+    await rest('miembros?nombre=eq.' + encodeURIComponent(n), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
   },
-  async guardar(nombre,media,stats){
-    if(DEMO){const d=demoLeer();d.cartas=d.cartas||{};d.cartas[nombre]={media,stats,actualizado:new Date().toISOString()};demoGuardar(d);return}
-    await rest("cartas_equipo?on_conflict=nombre",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({nombre,media,stats,actualizado:new Date().toISOString()})});
+  async misOpiniones(votante) {      // -> { CARTA: { media, stats:[{n,v}] } }
+    let f;
+    if (DEMO) f = Object.entries((dl().ops || {})[votante] || {}).map(([jugador, o]) => ({ jugador, ...o }));
+    else f = await rest('opiniones?select=jugador,media,stats&votante=eq.' + encodeURIComponent(votante));
+    return Object.fromEntries(f.map(o => [o.jugador, { media: o.media, stats: o.stats }]));
+  },
+  async guardar(votante, cambios) {      // cambios: { CARTA: { media, stats } }
+    const ahora = new Date().toISOString();
+    if (DEMO) { const d = dl(); d.ops = d.ops || {}; d.ops[votante] = d.ops[votante] || {}; for (const [j, o] of Object.entries(cambios)) d.ops[votante][j] = { ...o, actualizado: ahora }; dg(d); return; }
+    const filas = Object.entries(cambios).map(([jugador, o]) => ({ votante, jugador, media: o.media, stats: o.stats, actualizado: ahora }));
+    await rest('opiniones?on_conflict=votante,jugador', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(filas) });
+  },
+  // ---- solo admin ----
+  async login(usuario, pass) {
+    if (DEMO) { if (usuario === 'admin' && pass === 'admin') return 'demo'; throw new Error('malo'); }
+    const r = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: SUPABASE_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: usuario + '@pyp.local', password: pass }) });
+    if (!r.ok) throw new Error('malo');
+    return (await r.json()).access_token;
+  },
+  async opiniones() {
+    if (DEMO) { const o = []; for (const [v, m] of Object.entries(dl().ops || {})) for (const [j, c] of Object.entries(m)) o.push({ votante: v, jugador: j, ...c }); return o.sort((a, b) => b.actualizado.localeCompare(a.actualizado)); }
+    return rest('opiniones?select=votante,jugador,media,stats,actualizado&order=actualizado.desc');
+  },
+  async borrarOp(v, j) {
+    if (DEMO) { const d = dl(); if (d.ops && d.ops[v]) delete d.ops[v][j]; dg(d); return; }
+    const r = await rest('opiniones?votante=eq.' + encodeURIComponent(v) + '&jugador=eq.' + encodeURIComponent(j), { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+    if (!r || !r.length) throw new Error('nada borrado');      // las reglas no dejaron borrar: no hacer como si hubiera ido bien
   }
 };
 
-// ---- Valores de partida: datos.json (si se puede leer) o la copia que lleva la página ----
-let BASE=DATOS_BASE;
-if(location.protocol.startsWith("http"))fetch("datos.json").then(r=>r.ok?r.json():null).then(j=>{if(Array.isArray(j))BASE=j.map(p=>({n:p.nombre,d:p.dorsal,p:p.posicion,m:p.media,s:Object.entries(p.stats)}))}).catch(()=>{});
-const base=nombre=>BASE.find(p=>clave(p.n)===clave(nombre))||null;
-
-// ---- Pantalla ----
-let actual=null; // {nombre,pos,dor,nombresStats}
-function msg(t,t2){const m=$("msg");m.className=t?t2:"";m.textContent=t||""}
-function valido(v){return/^\d{1,2}$/.test(String(v).trim())&&+v>=1&&+v<=99}
-function pintar(){
-  if(!actual)return;
-  $("cNom").textContent=actual.nombre;$("cPos").textContent=actual.pos||"";
-  $("cDor").textContent=actual.dor!=null?"#"+actual.dor:"";
-  const m=$("media").value;$("cMedia").textContent=valido(m)?+m:"--";
-  $("cSt").innerHTML=actual.nombresStats.map((n,i)=>{const v=$("s"+i).value;return`<div><b>${valido(v)?+v:"--"}</b><i></i></div>`}).join("");
-  [...$("cSt").querySelectorAll("i")].forEach((e,i)=>e.textContent=actual.nombresStats[i]);
+// ---- El motor de las cartas de verdad: se descarga solo al abrir una (o cuando el móvil está libre) ----
+let motor = null;
+function cargarMotor() {
+  if (motor) return motor;
+  return motor = new Promise((ok, mal) => {
+    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'equipo_datos/carta.css'; document.head.appendChild(c);
+    const s = document.createElement('script'); s.src = 'equipo_datos/carta.js'; s.dataset.base = 'equipo_datos/';
+    s.onload = () => { window.CartaPyP.iniciar(); ok(window.CartaPyP); }; s.onerror = () => { motor = null; mal(new Error('motor')); };
+    document.head.appendChild(s);
+  });
 }
-async function elegir(nombre){
-  msg("");
-  if(!nombre){$("form").style.display="none";actual=null;return}
-  const b=base(nombre);
-  const guardada=await api.carta(nombre).catch(()=>null);
-  let nombresStats=b?b.s.map(x=>x[0]):STATS_DEF;
-  let valores=b?b.s.map(x=>x[1]):nombresStats.map(()=> "");
-  let media=b?b.m:"";
-  if(guardada){
-    media=guardada.media;
-    if(Array.isArray(guardada.stats)&&guardada.stats.length){nombresStats=guardada.stats.map(s=>s.n);valores=guardada.stats.map(s=>s.v)}
-  }
-  actual={nombre,pos:b?b.p:"",dor:b?b.d:null,nombresStats};
-  $("media").value=media;
-  $("stats").innerHTML=nombresStats.map((n,i)=>`<div class="num"><span></span><input id="s${i}" type="number" inputmode="numeric" min="1" max="99" value="${valores[i]}"></div>`).join("");
-  [...$("stats").querySelectorAll("span")].forEach((e,i)=>e.textContent=nombresStats[i]);
-  $("form").style.display="block";
-  document.querySelectorAll("#form input").forEach(i=>i.addEventListener("input",()=>{i.classList.remove("mal");pintar()}));
+const cuandoLibre = f => { const g = () => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 1500)); if (document.readyState === 'complete') g(); else addEventListener('load', g, { once: true }); };
+// el teclado del móvil achica la pantalla visible: la hoja se ajusta a lo que se ve
+function ajustarVH() { const h = (window.visualViewport && visualViewport.height) || innerHeight; document.documentElement.style.setProperty('--vh', Math.round(h) + 'px'); document.documentElement.style.setProperty('--vt', Math.round((window.visualViewport && visualViewport.offsetTop) || 0) + 'px'); document.documentElement.classList.toggle('tecla', innerWidth < 900 && h < screen.height * .6 && document.activeElement?.tagName === 'INPUT'); }
+document.addEventListener('touchstart', () => { }, { passive: true });      // iPhone: sin esto los botones no se marcan al pulsarlos
+if (window.visualViewport) { visualViewport.addEventListener('resize', ajustarVH); visualViewport.addEventListener('scroll', ajustarVH); } addEventListener('resize', ajustarVH); ajustarVH();
+const miniatura = j => 'equipo_datos/mini/' + j.id + '.webp';
+const imgCarta = j => `<img src="${miniatura(j)}" alt="Carta de ${esc(j.n)}, media ${j.m}" loading="lazy" decoding="async" width="${MINI_W}" height="${MINI_H}">`;
+const MINI_W = 480, MINI_H = 664;
+const fmtFecha = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+const quitarDemoAviso = () => DEMO ? '<p class="aviso-demo">MODO DEMOSTRACIÓN: lo que pongas se queda solo en este navegador.</p>' : '';
+
+// ====== PÁGINA DE LOS JUGADORES ======
+const CLAVE_QUIEN = 'pyp_quien', kBorrador = v => 'pyp_borrador::' + clave(v), kEnviado = v => 'pyp_enviado::' + clave(v);
+let votante = null, mias = {}, sucio = {};
+const orig = j => ({ media: j.m, stats: j.s.map(([n, v]) => ({ n, v })) });
+const igual = (a, b) => a.media === b.media && a.stats.every((s, k) => s.v === b.stats[k].v);
+const valores = j => sucio[j.n] || mias[j.n] || orig(j);
+const tuya = j => votante && clave(votante) === clave(j.n);
+function msg(t, tipo) { const m = $('msg'); m.className = t ? tipo : ''; m.textContent = t || ''; }
+
+// ---- la rejilla ----
+function cartita(j, i) {
+  const o = valores(j), cam = sucio[j.n] ? 's' : mias[j.n] ? 'e' : '', d = o.media - j.m;
+  const marca = [tuya(j) ? '<b class="t">TUYA</b>' : '', cam === 's' ? '<b class="s">SIN ENVIAR</b>' : cam === 'e' ? '<b class="e">ENVIADA</b>' : ''].join(' ');
+  return `<button class="cartita${tuya(j) ? ' tuya' : ''}" type="button" data-i="${i}" aria-label="${esc(j.n)}, media ${o.media}${cam === 's' ? ', sin enviar' : cam === 'e' ? ', enviada' : ''}. Tocar para cambiar los números">${imgCarta(j)}${cam && d ? `<span class="nuevo${cam === 's' ? ' s' : ''}" aria-hidden="true">${o.media}</span>` : ''}<span class="marca">${marca}</span></button>`;
+}
+function pintar() {
+  $('rej').innerHTML = JUGADORES.map(cartita).join('');
+  const n = Object.keys(sucio).length, e = Object.keys(mias).length, b = $('enviar');
+  b.disabled = !n;
+  b.textContent = n ? `Enviar · ${n} ${n == 1 ? 'carta cambiada' : 'cartas cambiadas'}` : e ? 'Todo enviado ✓' : 'Toca una carta para empezar';
+}
+$('rej').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) abrir(+b.dataset.i); };
+
+// ---- quién eres ----
+function pantallaQuien(extras) {
+  $('pCartas').hidden = true; $('barra').hidden = true; $('chip').hidden = true; $('pQuien').hidden = false; scrollTo(0, 0);
+  $('rejQuien').innerHTML = JUGADORES.map((j, i) => `<button class="cartita" type="button" data-i="${i}" aria-label="Soy ${esc(j.n)}">${imgCarta(j)}</button>`).join('');
+  const raros = (extras || []).filter(n => !porNombre[n] && !JUGADORES.some(j => clave(j.n) === clave(n)));
+  $('otros').innerHTML = raros.map(n => `<button class="bt" type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+}
+$('rejQuien').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) elegir(JUGADORES[+b.dataset.i].n); };
+$('otros').onclick = e => { const b = e.target.closest('button[data-n]'); if (b) elegir(b.dataset.n); };
+$('chip').onclick = () => { if (enviando) return; votante = null; ls.del(CLAVE_QUIEN); msg(''); cargarLista(); };
+$('noEstoy').onclick = () => { $('nuevoBox').hidden = false; $('nuevo').focus(); };
+$('anadir').onclick = async () => {
+  const n = norm($('nuevo').value); if (!n) { $('nuevo').focus(); return; }
+  const carta = JUGADORES.find(j => clave(j.n) === clave(n));
+  try { if (!carta) await api.anadir(n); } catch { alert('No se pudo añadir tu nombre. Revisa la conexión y prueba otra vez.'); return; }
+  $('nuevo').value = ''; $('nuevoBox').hidden = true; elegir(carta ? carta.n : n);
+};
+$('nuevo').onkeydown = e => { if (e.key === 'Enter') $('anadir').click(); };
+async function elegir(nombre) {
+  votante = nombre; ls.set(CLAVE_QUIEN, nombre); msg(''); mias = {}; sucio = ls.get(kBorrador(nombre), {});
+  for (const k of Object.keys(sucio)) if (!porNombre[k]) delete sucio[k];
+  $('pQuien').hidden = true; $('pCartas').hidden = false; $('barra').hidden = false; $('chip').hidden = false; $('chip').textContent = nombre; scrollTo(0, 0);
+  mias = ls.get(kEnviado(nombre), {}); pintar();      // lo último que se envió, mientras llega lo de la base de datos
+  try { mias = await api.misOpiniones(nombre); ls.set(kEnviado(nombre), mias); }
+  catch { if (!Object.keys(mias).length) msg('No se pudo cargar lo que enviaste antes. Puedes seguir cambiando números.', 'mal'); }
+  if (votante !== nombre) return;
   pintar();
-  if(guardada)msg("Ya habías guardado esta carta. Puedes cambiarla.","ok");
+  const g = Object.keys(mias).length, s = Object.keys(sucio).length;
+  if (s) msg(`Tienes ${s} ${s == 1 ? 'carta cambiada' : 'cartas cambiadas'} sin enviar. Pulsa Enviar cuando quieras.`, 'info');
+  else if (g) msg(`Ya enviaste ${g} ${g == 1 ? 'carta' : 'cartas'}. Puedes volver a cambiarlas.`, 'ok');
+  cuandoLibre(() => cargarMotor().catch(() => { }));
 }
-async function cargarLista(elegirNombre){
-  const l=(await api.miembros()).sort((a,b)=>a.localeCompare(b,"es"));
-  $("quien").innerHTML='<option value="">— Elige tu nombre —</option>'+l.map(n=>`<option></option>`).join("");
-  [...$("quien").options].slice(1).forEach((o,i)=>{o.value=o.textContent=l[i]});
-  if(elegirNombre){$("quien").value=elegirNombre;await elegir(elegirNombre)}
+async function cargarLista() {
+  let extras = []; try { extras = await api.miembros(); } catch { }
+  pantallaQuien(extras);
 }
-$("quien").onchange=()=>elegir($("quien").value);
-$("noEstoy").onclick=()=>{$("nuevoBox").style.display="block";$("nuevo").focus()};
-$("anadir").onclick=async()=>{
-  const n=norm($("nuevo").value);
-  if(!n){msg("Escribe tu nombre primero.","mal");return}
-  try{
-    const ya=[...$("quien").options].find(o=>clave(o.value)===clave(n));
-    if(!ya)await api.anadir(n);
-    await cargarLista(ya?ya.value:n);$("nuevo").value="";$("nuevoBox").style.display="none";
-  }catch(e){msg("No se pudo añadir tu nombre. Prueba otra vez.","mal")}
+
+// ---- la carta grande ----
+let ab = -1, ed = null;
+const hoja = $('hoja');
+function celda(id, nombre, orig0, extra) {
+  return `<div class="cel${extra || ''}"><label for="${id}"><span>${esc(nombre)}</span><i id="${id}d"></i></label><div class="ctl"><button type="button" data-p="${id}" data-d="-1" aria-label="Bajar ${esc(nombre)}">−</button><input id="${id}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="${esc(nombre)} (de 1 a 99)"><button type="button" data-p="${id}" data-d="1" aria-label="Subir ${esc(nombre)}">+</button></div></div>`;
+}
+function abrir(i) {
+  const j = JUGADORES[i]; ab = i; const v = valores(j); ed = { media: v.media, stats: v.stats.map(s => s.v) };
+  $('hT').textContent = j.n; $('hS').textContent = (j.p || '') + (j.d != null ? ' · #' + j.d : '') + (tuya(j) ? ' · LA TUYA' : '');
+  $('nums').innerHTML = celda('n_m', 'Media', j.m, ' mm') + j.s.map(([n], k) => celda('n_' + k, n)).join('');
+  refrescarNums(); $('errN').textContent = '';
+  $('hAnt').disabled = i === 0; $('hSig').disabled = i === JUGADORES.length - 1;
+  hoja.classList.add('ab'); document.body.style.overflow = 'hidden'; $('cargaH').style.display = '';
+  dibujar(j);
+}
+async function dibujar(j) {
+  const mio = ab; let m;
+  try { m = await cargarMotor(); } catch { $('cargaH').textContent = 'No se pudo cargar la carta grande. Los números se pueden cambiar igualmente.'; return; }
+  if (mio !== ab) return;
+  m.pausa(false); await m.mostrar({ ...j, m: ed.media, s: j.s.map(([n], k) => [n, ed.stats[k]]) }, () => mio === ab);
+  if (mio === ab) { m.numeros(ed.media, ed.stats); $('cargaH').style.display = 'none'; }
+}
+function refrescarNums(sin) {
+  const j = JUGADORES[ab], quien = [['n_m', ed.media, j.m], ...ed.stats.map((v, k) => ['n_' + k, v, j.s[k][1]])];
+  for (const [id, v, o] of quien) {
+    if (id !== sin) { $(id).value = v; $(id).classList.remove('mal'); }
+    const d = v - o, el = $(id + 'd'); el.textContent = d ? (d > 0 ? '+' : '−') + Math.abs(d) : ''; el.className = d < 0 ? 'neg' : '';
+  }
+}
+function cambio(k, v, escribiendo) {      // k: -1 = media, 0..5 = el número; v ya es válido
+  if (k < 0) ed.media = v; else ed.stats[k] = v;
+  const j = JUGADORES[ab]; refrescarNums(escribiendo ? (k < 0 ? 'n_m' : 'n_' + k) : '');
+  if (window.CartaPyP) CartaPyP.numeros(ed.media, ed.stats, k < 0 ? 'm' : k);
+  guardarEd(j);
+}
+function guardarEd(j) {
+  const nuevo = { media: ed.media, stats: j.s.map(([n], k) => ({ n, v: ed.stats[k] })) };
+  if (igual(nuevo, mias[j.n] || orig(j))) delete sucio[j.n]; else sucio[j.n] = nuevo;
+  ls.set(kBorrador(votante), sucio);
+  if (Object.keys(sucio).length === 0) ls.del(kBorrador(votante));
+}
+const idK = id => id === 'n_m' ? -1 : +id.slice(2);
+const actual = id => { const k = idK(id); return k < 0 ? ed.media : ed.stats[k]; };
+function paso(id, d) {
+  const v = Math.max(1, Math.min(99, actual(id) + d)); if (v === actual(id)) { if (navigator.vibrate) navigator.vibrate(3); return; }
+  $('errN').textContent = ''; cambio(idK(id), v); if (navigator.vibrate) navigator.vibrate(5);
+}
+// mantener pulsado + o − sigue subiendo o bajando, cada vez más rápido
+let rep = null;
+function parar() { if (rep) { clearTimeout(rep.t); rep = null; } }
+$('nums').addEventListener('pointerdown', e => {
+  const b = e.target.closest('button[data-p]'); if (!b) return; e.preventDefault(); parar();
+  const id = b.dataset.p, d = +b.dataset.d, v0 = actual(id); paso(id, d); let ms = 380;
+  const sigue = () => { rep.mas = true; paso(id, d); ms = Math.max(55, Math.min(ms, 170) * .88); rep.t = setTimeout(sigue, ms); };
+  rep = { t: setTimeout(sigue, ms), id, v0 };
+});
+// si en realidad se estaba deslizando el panel, el número vuelve a como estaba
+$('nums').addEventListener('pointercancel', () => { const r = rep; parar(); if (r && !r.mas) cambio(idK(r.id), r.v0); });
+for (const t of ['pointerup', 'pointerleave']) $('nums').addEventListener(t, parar);
+$('nums').addEventListener('contextmenu', e => { if (e.target.closest('button[data-p]')) e.preventDefault(); });
+$('nums').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b && e.detail === 0) paso(b.dataset.p, +b.dataset.d); });
+$('nums').addEventListener('input', e => {
+  const i = e.target; if (i.tagName !== 'INPUT') return; i.value = i.value.replace(/\D/g, '').slice(0, 2);
+  if (i.value === '') { i.classList.remove('mal'); return; }
+  if (!valido(i.value)) { i.classList.add('mal'); $('errN').textContent = 'Tiene que ser un número de 1 a 99.'; return; }
+  i.classList.remove('mal'); $('errN').textContent = ''; cambio(idK(i.id), +i.value, true);
+});
+$('nums').addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') setTimeout(() => e.target.select(), 0); });
+$('nums').addEventListener('focusout', e => { if (e.target.tagName === 'INPUT') { $('errN').textContent = ''; refrescarNums(); } });
+$('nums').addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') e.target.blur(); if (e.key === 'ArrowUp') { e.preventDefault(); paso(e.target.id, 1); } if (e.key === 'ArrowDown') { e.preventDefault(); paso(e.target.id, -1); } } });
+$('hOrig').onclick = () => {
+  const j = JUGADORES[ab]; ed = { media: j.m, stats: j.s.map(([, v]) => v) }; refrescarNums(); $('errN').textContent = '';
+  guardarEd(j); if (window.CartaPyP) CartaPyP.numeros(ed.media, ed.stats, 'm');
 };
-$("enviar").onclick=async()=>{
-  if(!actual)return;
-  const ids=["media",...actual.nombresStats.map((_,i)=>"s"+i)];
-  let mal=false;ids.forEach(id=>{const ok=valido($(id).value);$(id).classList.toggle("mal",!ok);if(!ok)mal=true});
-  if(mal){msg("Todos los números tienen que estar entre 1 y 99.","mal");return}
-  const stats=actual.nombresStats.map((n,i)=>({n,v:+$("s"+i).value}));
-  $("enviar").disabled=true;msg("Guardando…","ok");
-  try{await api.guardar(actual.nombre,+$("media").value,stats);msg("✅ ¡Guardado! Ya puedes cerrar la página.","ok")}
-  catch(e){msg("No se ha podido guardar. Revisa la conexión y vuelve a pulsar Enviar.","mal")}
-  $("enviar").disabled=false;
+function cerrar() {
+  parar(); const a = ab; ab = -1; hoja.classList.remove('ab'); document.body.style.overflow = ''; if (window.CartaPyP) CartaPyP.pausa(true);
+  pintar(); const b = document.querySelector(`#rej button[data-i="${a}"]`); if (b) { b.focus({ preventScroll: true }); }
+}
+$('hListo').onclick = $('hCerrar').onclick = cerrar;
+$('hAnt').onclick = () => { if (ab > 0) { const i = ab - 1; pintar(); abrir(i); } };
+$('hSig').onclick = () => { if (ab < JUGADORES.length - 1) { const i = ab + 1; pintar(); abrir(i); } };
+$('girar').onclick = () => { if (window.CartaPyP) CartaPyP.voltear(); };
+document.addEventListener('keydown', e => { if (ab < 0 || e.target.tagName === 'INPUT') return; if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowLeft') $('hAnt').click(); if (e.key === 'ArrowRight') $('hSig').click(); });
+
+// ---- enviar ----
+let enviando = false;
+$('enviar').onclick = async () => {
+  if (enviando || !votante || !Object.keys(sucio).length) return;
+  enviando = true; const lote = { ...sucio }, b = $('enviar'), antes = b.textContent; b.disabled = true; b.textContent = 'Enviando…'; msg('');
+  try {
+    await api.guardar(votante, lote);
+    Object.assign(mias, lote); for (const k of Object.keys(lote)) if (JSON.stringify(sucio[k]) === JSON.stringify(lote[k])) delete sucio[k];
+    ls.set(kEnviado(votante), mias); Object.keys(sucio).length ? ls.set(kBorrador(votante), sucio) : ls.del(kBorrador(votante));
+    pintar(); msg(`¡Guardado! Se han enviado ${Object.keys(lote).length} ${Object.keys(lote).length == 1 ? 'carta' : 'cartas'}. Gracias. Puedes cerrar la página.`, 'ok');
+  } catch (e) {
+    pintar(); b.textContent = antes; b.disabled = false;
+    msg('No se ha podido enviar. No pasa nada: tus cambios están guardados en este móvil. Revisa la conexión y vuelve a pulsar Enviar.', 'mal');
+  }
+  enviando = false;
 };
-if(DEMO)$("demo").style.display="block";
-cargarLista().catch(()=>{$("quien").innerHTML='<option value="">No se pudo cargar la lista</option>';msg("No se pudo cargar la lista de nombres. Recarga la página.","mal")});
+addEventListener('online', () => { if (votante && Object.keys(sucio).length) msg('Ya hay conexión otra vez. Pulsa Enviar.', 'info'); });
+
+// ---- arranque ----
+$('demo').innerHTML = quitarDemoAviso(); if (DEMO) document.querySelector('a[href="equipo_admin.html"]').href += '?demo';
+(async () => {
+  const guardado = ls.get(CLAVE_QUIEN, null);
+  if (guardado) elegir(guardado); else cargarLista();
+})();
 </script>
 </body>
 </html>
