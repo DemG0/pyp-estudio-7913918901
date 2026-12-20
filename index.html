@@ -1579,7 +1579,7 @@ const puntoCarta = e => { const r = carta.getBoundingClientRect(); return [(e.cl
 window.HERR = 'cursor'; window.ALGIRAR = null;      // herramienta (cursor = pinchar para editar, mano = arrastrar la carta) y aviso al estudio de cuánto gira la carta
 window.PONER_HERR = h => { HERR = h; escena.style.cursor = h === 'mano' ? 'grab' : ''; };
 escena.addEventListener('pointerdown', e => { if (MODO && HERR === 'cursor') { E.movido = 0; e.stopImmediatePropagation(); } }, true);
-{ const giroNormal = pintarGiro; pintarGiro = () => { giroNormal(); window.ALGIRAR?.(E.rx, E.ry); }; }
+{ const giroNormal = pintarGiro; pintarGiro = () => { giroNormal(); if (window.SIN_SOMBRA) sombra.style.opacity = 0; window.ALGIRAR?.(E.rx, E.ry); }; }
 escena.addEventListener('click', e => { if (MODO && HERR !== 'mano' && E.movido < 10 && !E.lado) ESTUDIO().toque(...puntoCarta(e), e.clientX, e.clientY); if (MODO || VISTA.simple) e.stopImmediatePropagation(); }, true);
 escena.addEventListener('pointermove', e => { if (!MODO || HERR === 'mano' || e.pointerType !== 'mouse') return; const f = $('#foco'), p = !e.buttons && !E.lado && ESTUDIO().parte(...puntoCarta(e)); if (!f) return;
   f.style.display = p ? '' : 'none'; escena.style.cursor = p ? 'pointer' : ''; if (p) { f.style.stroke = P1.forma === 'r1' || P1.forma === 'r3' ? '#0b4fc4' : '#8fc0ff'; f.style.strokeWidth = 4; ['x', 'y', 'width', 'height'].forEach((k, i) => f.setAttribute(k, p[i + 1])); } });
@@ -2166,7 +2166,7 @@ const sombraDe = (t, op, b = 46) => ({ n: 'Sombra', op, d: c => { c.shadowColor 
 // o: simple, viva (no se pinta: la pone el visor encima), ocultas {clave: true}, solo: clave, sombra
 function carta(j, k, x = 0, y = 0, esc = 1, o = {}) {
   const t = TROZOS[k], g = { n: 'Carta ' + j.nombre, x: x + (CW - t.W) / 2 * esc, y, k: esc };
-  if (o.viva) { VIVA = { x: x + CW / 2 * esc, y: y + CH / 2 * esc, h: CH * esc, j, k }; return { ...g, hijos: [sombraDe(t, .22)] }; }
+  if (o.viva) { VIVA = { x: x + CW / 2 * esc, y: y + CH / 2 * esc, h: CH * esc, j, k }; return { ...g, hijos: [o.sombra !== false && sombraDe(t, .22)] }; }
   const capas = capasDe(j, k, o.simple).filter(([id]) => o.solo ? id === o.solo : !o.ocultas?.[id]).map(q => q[1]);
   return { ...g, hijos: [o.sombra !== false && sombraDe(t, .5), ...capas] };
 }
@@ -2498,7 +2498,7 @@ function reflejo(j, k, simple) {
 PIEZAS.escenario = (e, H) => {
   const j = e.j, S = H > 1500, { k, y } = sitioEscenario(H), x = (ANCHO - CW * k) / 2, kk = e.ac || j.tipo, claro = '#f4f1e9', fr = renglones(e.c.frase, 'let', S ? 64 : 54, 960, 2), pie = S ? 1580 : 1300;
   return [{ n: 'Fondo', hijos: capasEscenario(H, e.focos) }, !e.op.viva && { n: 'Reflejo', d: c => { c.globalAlpha *= luzCarta(); c.drawImage(reflejo(j, kk, e.op.simple), x, y + CH * k + 6, CW * k, 420 * k); } },
-    carta(j, kk, x, y, k, e.op), isFinite(FOCO_T) && !e.op.viva && { n: 'Apagón', d: c => { c.globalAlpha = Math.max(0, 1 - luzCarta()); c.fillStyle = '#000'; c.fillRect(x - 60, y - 60, CW * k + 120, CH * k + 120); } },
+    carta(j, kk, x, y, k, e.op.viva ? { ...e.op, sombra: false } : e.op), isFinite(FOCO_T) && !e.op.viva && { n: 'Apagón', d: c => { const t = TROZOS[kk]; c.globalAlpha = Math.max(0, 1 - luzCarta()); c.fillStyle = '#000'; c.translate(x + (CW - t.W) / 2 * k, y); c.scale(k, k); c.fill(t.path); } },
     { n: 'Textos', hijos: [TC('Título', e.c.titulo, ANCHO / 2, S ? 350 : 196, S ? 130 : 96, 960, claro, { al: 'c', tr: 2 }), T('Frase', fr.txt, ANCHO / 2, pie - (fr.n - 1) * fr.tam, fr.tam, claro, { al: 'c', inter: fr.tam })] }];
 };
 
@@ -3076,7 +3076,7 @@ async function pintar() {
   } catch (err) { console.error(err); if (ENC !== null) apagarEntrada(); avisar('No se ha podido dibujar. Vuelve a probar.'); }
 }
 // Pone el visor en su sitio: la página entera en «Cartas»; en las piezas, solo la carta, justo encima de su hueco.
-function ponerHerr() { const h = E.herr || 'cursor'; document.body.classList.toggle('mano', h === 'mano'); document.querySelectorAll('[data-herr]').forEach(b => b.setAttribute('aria-pressed', b.dataset.herr === h)); try { $('#visor').contentWindow.PONER_HERR?.(h); } catch { /* visor aún sin cargar */ } }
+function ponerHerr() { const h = E.herr || 'cursor'; document.body.classList.toggle('mano', h === 'mano'); document.querySelectorAll('[data-herr]').forEach(b => b.setAttribute('aria-pressed', b.dataset.herr === h)); try { const w = $('#visor').contentWindow; w.PONER_HERR?.(h); const sin = E.tipo === 'escenario' && VISTA === 'piezas'; if (w.SIN_SOMBRA !== sin) { w.SIN_SOMBRA = sin; w.seguir?.(); } } catch { /* visor aún sin cargar */ } }
 function colocar() {
   const m = $('#visor'), s = m.style; if (!V) return; ponerHerr(); pintarZonas(); colocarReflejo();
   if (VISTA === 'cartas') { s.cssText = `top:${$('#cab').offsetHeight}px;left:0;width:100%;height:calc(100dvh - ${$('#cab').offsetHeight}px)`; return; }
