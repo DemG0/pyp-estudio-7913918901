@@ -2659,7 +2659,13 @@ function autoEscena(s, campo) {
 }
 const textoEscena = (s, c) => s[c] ?? autoEscena(s, c);
 
+// Las escenas propias (carta, datos, texto, cierre) también pasan el repaso de contraste; las de pieza y focos ya lo pasan en PIEZAS.
 function capasEscena(s) {
+  const capas = capasEscenaBase(s);
+  if (s.k !== 'pieza' && s.k !== 'focos') { const e = estado(); if (s.tema) e.tema = s.tema; ponContraste(capas, e, VH); }
+  return capas;
+}
+function capasEscenaBase(s) {
   const e = estado(); e.j = jugEscena(s); if (s.tema) e.tema = s.tema; e.op = { simple: E.simple };
   if (s.k === 'pieza') { if (GRANDE.test(E.tipo) && e.j.id !== E.id) e.c.frase = FRASES[E.tipo] ? elige(FRASES[E.tipo], E.ver[E.tipo] || 0)(e.j, estrella(e.j)) : e.c.frase; return PIEZAS[E.tipo](e, VH).flat().filter(Boolean); }
   const j = e.j, k = e.ac || j.tipo, M = temaDe(e), F = fondoPieza(M, VH), tit = textoEscena(s, 'titulo'), txt = textoEscena(s, 'texto'), m = ANCHO / 2;
