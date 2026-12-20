@@ -82,7 +82,7 @@ h2{margin:0 0 4px;font-size:30px;line-height:1.05}
 .hoja .pieH{flex:none;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#101016}
 .hoja .pieH .bt{flex:1;padding:0 8px;font-size:19px;white-space:nowrap}
 .hoja .pieH .bt.fuerte{flex:1.2;font-size:22px}
-html.tecla .hoja .pieH{display:none}
+
 @media(min-width:900px){.hoja .cuerpoH{flex-direction:row}.hoja .vista{flex:1 1 55%}.hoja .panelH{flex:0 0 440px;max-height:none;border-top:0;border-left:1px solid var(--linea);padding:16px}}
 /* los números */
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -108,17 +108,19 @@ html.tecla .hoja .pieH{display:none}
   .cel{padding:3px 6px 6px}.cel label{font-size:15px;padding:0 3px}.ctl{margin-top:1px}.ctl button,.ctl input{min-height:44px}
   .nums .mm{display:grid;grid-template-columns:minmax(0,1fr) 62%;align-items:center;padding:5px 6px}.nums .mm label{font-size:21px}.nums .mm label i{font-size:17px;padding-right:8px}.nums .mm .ctl{margin:0;grid-template-columns:52px minmax(0,1fr) 52px}.nums .mm .ctl input{font-size:32px}
 }
-@media(max-width:899px) and (orientation:landscape) and (max-height:500px){.hoja .cuerpoH{flex-direction:row}.hoja .panelH{flex:0 0 56%;max-height:none}.hoja .cabH{padding-top:3px;padding-bottom:7px}.hoja .cabH button{height:40px}.hoja .pieH{padding-top:4px;padding-bottom:4px}}
+@media(max-width:899px) and (min-width:600px) and (orientation:landscape) and (max-height:500px){.hoja .cuerpoH{flex-direction:row}.hoja .panelH{flex:0 0 56%;max-height:none}.hoja .cabH{padding-top:3px;padding-bottom:7px}.hoja .cabH button{height:40px}.hoja .pieH{padding-top:4px;padding-bottom:4px}}
+/* escribiendo con el teclado abierto: la carta a un lado y los números en una columna, con el que se escribe en el centro */
+html.tecla .hoja .pieH,html.tecla #girar{display:none}
+html.tecla .hoja .cabH{padding-top:3px;padding-bottom:7px}html.tecla .hoja .cabH button{height:40px}
+html.tecla .hoja .cuerpoH{flex-direction:row}
+html.tecla .hoja .vista{flex:1 1 0;min-width:0;min-height:0}
+html.tecla .hoja .panelH{flex:0 0 55%;max-height:none;padding:8px;border-top:0;border-left:1px solid var(--linea)}
+html.tecla .nums{grid-template-columns:minmax(0,1fr)}
+html.tecla .nums .mm{display:block}html.tecla .nums .mm label{font-size:15px}html.tecla .nums .mm .ctl,html.tecla .ctl{grid-template-columns:44px minmax(0,1fr) 44px}
+html.tecla .cel{opacity:.45}html.tecla .cel:focus-within{opacity:1;border-color:var(--oro)}
 #carta text.pulso{animation:pulso .3s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:50% 60%}
 @keyframes pulso{0%{transform:scale(1)}38%{transform:scale(1.17)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){/* móvil: apretado, para que los 7 números quepan sin deslizar aunque el navegador enseñe sus barras */
-@media(max-width:899px){
-  .hoja .panelH{padding:7px 10px 2px}.hoja .pieH{padding-top:8px}.nums{gap:6px}
-  .cel{padding:3px 6px 6px}.cel label{font-size:15px;padding:0 3px}.ctl{margin-top:1px}.ctl button,.ctl input{min-height:44px}
-  .nums .mm{display:grid;grid-template-columns:minmax(0,1fr) 62%;align-items:center;padding:5px 6px}.nums .mm label{font-size:21px}.nums .mm label i{font-size:17px;padding-right:8px}.nums .mm .ctl{margin:0;grid-template-columns:52px minmax(0,1fr) 52px}.nums .mm .ctl input{font-size:32px}
-}
-@media(max-width:899px) and (orientation:landscape) and (max-height:500px){.hoja .cuerpoH{flex-direction:row}.hoja .panelH{flex:0 0 56%;max-height:none}.hoja .cabH{padding-top:3px;padding-bottom:7px}.hoja .cabH button{height:40px}.hoja .pieH{padding-top:4px;padding-bottom:4px}}
-#carta text.pulso{animation:none}.cartita img{transition:none}}
+@media(prefers-reduced-motion:reduce){#carta text.pulso{animation:none}.cartita img{transition:none}}
 
 main.pag{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 #login{max-width:400px;margin:24px auto}
@@ -295,7 +297,11 @@ function cargarMotor() {
 }
 const cuandoLibre = f => { const g = () => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 1500)); if (document.readyState === 'complete') g(); else addEventListener('load', g, { once: true }); };
 // el teclado del móvil achica la pantalla visible: la hoja se ajusta a lo que se ve
-function ajustarVH() { const h = (window.visualViewport && visualViewport.height) || innerHeight; document.documentElement.style.setProperty('--vh', Math.round(h) + 'px'); document.documentElement.style.setProperty('--vt', Math.round((window.visualViewport && visualViewport.offsetTop) || 0) + 'px'); document.documentElement.classList.toggle('tecla', innerWidth < 900 && h < screen.height * .6 && document.activeElement?.tagName === 'INPUT'); }
+function ajustarVH() { const h = (window.visualViewport && visualViewport.height) || innerHeight; document.documentElement.style.setProperty('--vh', Math.round(h) + 'px'); document.documentElement.style.setProperty('--vt', Math.round((window.visualViewport && visualViewport.offsetTop) || 0) + 'px'); 
+  const i = document.activeElement, t = innerWidth < 900 && matchMedia('(pointer:coarse)').matches && h < screen.height * .6 && i?.tagName === 'INPUT' && !!i.closest('.nums');
+  document.documentElement.classList.toggle('tecla', t);
+  if (t) { const p = i.closest('.panelH'), c = i.closest('.cel'); p.scrollTop += c.getBoundingClientRect().top - p.getBoundingClientRect().top - (p.clientHeight - c.offsetHeight) / 2; }
+}
 document.addEventListener('touchstart', () => { }, { passive: true });      // iPhone: sin esto los botones no se marcan al pulsarlos
 if (window.visualViewport) { visualViewport.addEventListener('resize', ajustarVH); visualViewport.addEventListener('scroll', ajustarVH); } addEventListener('resize', ajustarVH); ajustarVH();
 const miniatura = j => 'equipo_datos/mini/' + j.id + '.webp';
