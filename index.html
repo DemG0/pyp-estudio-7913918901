@@ -161,6 +161,30 @@ body[data-vista=plan] main,body[data-vista=plan] #acciones,body[data-vista=plan]
 .ayuda{margin:0 0 14px;padding-left:22px;max-width:60ch}.ayuda li{margin-bottom:7px}
 .fl{font-family:'Segoe UI',system-ui,sans-serif;font-weight:700}.cargando{grid-column:1/-1;margin:18vh 0 0;text-align:center;font:800 26px/1.1 'PyP Letra','Arial Narrow',sans-serif;color:var(--gris)}
 .luego .mini canvas{opacity:.3}
+/* Reproductor del vídeo: botones, vista en grande y móvil */
+.botV{display:flex;align-items:center;gap:6px}.botV button:not(#play){display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:6px;background:#26325c;color:var(--hueso)}.botV button:not(#play):active{background:#39487f}
+#bChica{display:none;position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:12;width:48px;height:48px;padding:0;border:0;border-radius:24px;background:rgba(11,21,51,.82);color:#fff;font:400 32px/1 system-ui}#vista.grande #bChica{display:block}
+body.video #vista.grande #linea{display:block;width:min(100%,560px);margin-bottom:env(safe-area-inset-bottom)}body.video #vista.grande :is(#pista,#bajo,.mandosV label){display:none}
+body.video #vista.grande .mandosV{justify-content:center}body.video #vista.grande #lienzo{cursor:pointer}
+@media(max-width:820px) and (min-height:501px),(max-height:500px) and (min-width:600px){
+  body.video main{display:block;overflow-y:auto;overscroll-behavior:contain}body.video #panel{overflow:visible;border-left:0;border-top:1px solid var(--raya)}
+  body.video #vista:not(.grande){overflow:visible}body.video #vista:not(.grande) #bajo{max-height:none;overflow:visible}
+  .mandosV .botV #play{min-width:72px;min-height:44px}
+  body.video #vista:not(.grande) .mandosV{display:contents}body.video #vista:not(.grande) #linea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:10px}
+  body.video #vista:not(.grande) :is(.botV,#pista,#bajo,.mandosV label){grid-column:1/-1}body.video #vista:not(.grande) .botV{order:0;justify-content:center}.botV #play{flex:1 1 72px;max-width:150px}
+  #cabezal{order:1}#reloj{order:2}#pista{order:3}body.video #vista:not(.grande) .mandosV label{order:4;margin:0;font-size:15px}body.video #vista:not(.grande) .mandosV label input{flex:1}#bajo{order:5}
+  body.video #vista #bVerG{top:8px;right:8px;bottom:auto;width:58px;padding:6px 4px;font-size:14px;line-height:1.1;white-space:normal}
+}
+@media(max-width:820px) and (min-height:501px){body.video #vista:not(.grande) #marco{flex:none;height:54dvh}}
+@media(max-height:500px) and (min-width:600px){
+  body.video #vista:not(.grande){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px}body.video #vista:not(.grande) #marco{position:sticky;top:8px;width:auto;height:calc(100dvh - 130px)}
+  body.video #vista #bVerG{right:auto;left:8px}
+}
+/* Portátil bajito: el vídeo a un lado y el montaje al otro */
+@media(min-width:1100px) and (min-height:501px) and (max-height:800px){
+  body.video #vista:not(.grande){flex-direction:row;align-items:stretch}body.video #vista:not(.grande) #marco{flex:0 0 min(42%,330px)}body.video #vista:not(.grande) #linea{flex:1 1 0;min-width:0;overflow-y:auto}body.video #vista:not(.grande) #bajo{max-height:none}
+  body.video #vista:not(.grande) .mandosV{flex-wrap:wrap}body.video #vista #bVerG{right:auto;left:12px;top:12px}
+}
 </style>
 </head>
 <body>
@@ -175,6 +199,7 @@ body[data-vista=plan] main,body[data-vista=plan] #acciones,body[data-vista=plan]
     <div id="marco"><canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa de la pieza"></canvas></div>
     <div id="zonas" hidden></div>
     <button type="button" id="bVerG" data-grande>Ver en grande</button>
+    <button type="button" id="bChica" data-chica aria-label="Cerrar la vista en grande">×</button>
     <div id="herr" role="group" aria-label="Herramienta"><button type="button" data-herr="cursor" aria-pressed="true">Cursor</button><button type="button" data-herr="mano" aria-pressed="false">Mano</button></div>
     <div id="linea" aria-label="Montaje del vídeo" hidden></div>
   </section>
@@ -2969,9 +2994,20 @@ function tocar(si = !VT.play) {
 function ritmo(ahora) { if (!VT.play) return; if (!esVideo() || VISTA !== 'piezas') { VT.play = false; return; } VT.t = Math.max(0, (ahora - VT.t0) / 1000); if (VT.t >= video().dur) { VT.t = 0; VT.t0 = ahora; } cuadroVideo(); requestAnimationFrame(ritmo); }
 const asentada = () => { const s = escena(); return inicioDe(VT.sel) + Math.min(s.s - .1, Math.max(s.s * .75, T_TRANS + .1)); };      // el momento de la escena en que ya ha entrado todo
 function elegirEscena(i, salta = true) { const otra = VT.sel !== i; VT.sel = i; if (salta) VT.t = asentada(); if (otra) panel(); pintarLinea(); pintarZonas(); }
+const mandoV = (v, n, d) => `<button type="button" id="v_${v}" data-v="${v}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg></button>`;
+// Mueve el vídeo a un momento: si está en marcha, sigue desde ahí; si está parado, enseña ese momento.
+function irA(t) {
+  VT.t = Math.max(0, Math.min(video().dur - .001, t)); if (VT.play) { VT.t0 = performance.now() - VT.t * 1000; return; }
+  const i = enTiempo(VT.t).i; if (i !== VT.sel) elegirEscena(i, false); else { cuadroVideo(); pintarZonas(); }
+}
+function saltarEscena(n) {
+  const a = enTiempo(VT.t), l = video().esc.length;
+  if (!VT.play) return elegirEscena(Math.max(0, Math.min(l - 1, a.i + n)));
+  irA(inicioDe(n < 0 ? (a.t > 1 ? a.i : Math.max(0, a.i - 1)) : (a.i + 1) % l));
+}
 function pintarLinea() {
   const L = $('#linea'), foco = document.activeElement?.closest?.('#linea') && document.activeElement.id; L.hidden = !esVideo() || VISTA !== 'piezas'; if (L.hidden) return; const v = video();
-  L.innerHTML = `<div class="mandosV"><button type="button" id="play" data-v="play" aria-pressed="${VT.play}">${VT.play ? 'Parar' : 'Ver'}</button><output id="reloj"></output><label>Duración <input type="range" id="dura" min="10" max="20" step="1" value="${v.dur}"><b>${v.dur} s</b></label></div>
+  L.innerHTML = `<div class="mandosV"><div class="botV" role="group" aria-label="Reproducir">${mandoV('escA', 'Escena anterior', 'M6 5h3v14H6zM20 5v14L10 12z')}${mandoV('menos', 'Un segundo atrás', 'M12 5v14L3 12zM21 5v14l-9-7z')}<button type="button" id="play" data-v="play" aria-pressed="${VT.play}">${VT.play ? 'Parar' : 'Ver'}</button>${mandoV('mas1', 'Un segundo adelante', 'M12 5v14l9-7zM3 5v14l9-7z')}${mandoV('escD', 'Escena siguiente', 'M15 5h3v14h-3zM4 5v14l10-7z')}</div><output id="reloj"></output><label>Duración <input type="range" id="dura" min="10" max="20" step="1" value="${v.dur}"><b>${v.dur} s</b></label></div>
     <input type="range" id="cabezal" aria-label="Momento del vídeo" min="0" max="${v.dur}" step="0.01" value="${VT.t}">
     <div id="pista">${v.esc.map((s, i) => `<button type="button" data-esc="${i}" aria-pressed="${i === VT.sel}" style="flex-grow:${s.s}"><b>${ESCENAS[s.k]}</b><i>${conComa(s.s)} s</i></button>${i < v.esc.length - 1 ? `<span class="tirador" data-tira="${i}" role="slider" tabindex="0" aria-label="Corte entre la escena ${i + 1} y la ${i + 2}" aria-valuemin="0" aria-valuemax="${v.dur}" aria-valuenow="${inicioDe(i + 1).toFixed(1)}"></span>` : ''}`).join('')}</div>`;
   pintarBajo(); cuadroVideo(); if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
@@ -2996,6 +3032,8 @@ function panelEscena() {
 function clicVideo(d) {
   const v = video(), i = VT.sel, mueve = n => { const [s] = v.esc.splice(i, 1); v.esc.splice(i + n, 0, s); VT.sel = i + n; };
   if (d.v === 'play') { tocar(); return true; }
+  if (d.v === 'menos' || d.v === 'mas1') { cerrarBurbuja(); irA(VT.t + (d.v === 'menos' ? -1 : 1)); return true; }
+  if (d.v === 'escA' || d.v === 'escD') { cerrarBurbuja(); saltarEscena(d.v === 'escA' ? -1 : 1); return true; }
   if (d.esc) { if (VT.play) tocar(false); cerrarBurbuja(); elegirEscena(+d.esc); return true; }
   if (d.v === 'izq') mueve(-1); else if (d.v === 'der') mueve(1); else if (d.v === 'quita') { v.esc.splice(i, 1); cuadrar(); } else if (d.v === 'serie') { v.dur = 15; v.esc = escenasDe(E.tipo); VT.sel = 0; }
   else if (d.mas) { v.esc.splice(i + 1, 0, { k: d.mas, s: 4, tr: 'fundido', tema: '', id: '', mov: 'balanceo' }); VT.sel = i + 1; cuadrar(); } else return false;
@@ -3490,7 +3528,7 @@ async function componer(viva = false, e = estado(), H = alto()) {
 function aLienzo(p, cv = lienzo(p.w, p.h)) { cv.width = p.w; cv.height = p.h; pintarLista(cv.getContext('2d'), p.capas); return cv; }
 let turno = 0, ENCIMA = null;
 async function pintar() {
-  const t = ++turno; guardar(); document.body.classList.toggle('fija', !GRANDE.test(E.tipo) || esVideo()); if (VISTA !== 'piezas') return;
+  const t = ++turno; guardar(); document.body.classList.toggle('fija', !GRANDE.test(E.tipo) || esVideo()); document.body.classList.toggle('video', esVideo()); if (VISTA !== 'piezas') return;
   try {
     if (esVideo()) return await verVideo(t);
     const p = await componer(GRANDE.test(E.tipo) && !E.quieta); if (t !== turno || VISTA !== 'piezas') return;
@@ -3638,7 +3676,8 @@ document.addEventListener('click', ev => {
   if (d.sec) return void abrirBurbuja(d.sec, BUR.ancla, BUR.x);
   if (d.herr) { E.herr = d.herr; guardar(); cerrarBurbuja(); return void ponerHerr(); }
   if ('cierra' in d) return void cerrarBurbuja();
-  if ('grande' in d) { $('#vista').classList.add('grande'); return void colocar(); }
+  if ('grande' in d) { $('#vista').classList.add('grande'); if (esVideo() && VT.prep && !VT.play) { VT.t = 0; tocar(true); } return void colocar(); }
+  if ('chica' in d) { $('#vista').classList.remove('grande'); if (VT.play) tocar(false); return void colocar(); }
   if ('esq' in d) { E.sencillo = d.esq; return void ponerEscudo().then(todo); }
   if ('encender' in d) return void abrirTipo();
   if ((d.v || d.esc || d.mas) && clicVideo(d)) return;
@@ -3719,7 +3758,7 @@ document.addEventListener('change', async ev => {
 });
 document.addEventListener('toggle', ev => { const d = ev.target.dataset?.d; if (d) { abiertos[d] = ev.target.open; if (ev.target.open && VISTA === 'plan') pintarMinis(); } }, true);
 $('#marco').addEventListener('click', ev => {
-  if ($('#vista').classList.contains('grande')) { $('#vista').classList.remove('grande'); return void colocar(); }
+  if ($('#vista').classList.contains('grande')) { if (esVideo()) return void tocar(); $('#vista').classList.remove('grande'); return void colocar(); }
   if (VT.play) return void tocar(false); if (ENC === null) abrirFondo(ev.clientX, ev.clientY);
 });
 document.addEventListener('pointerdown', ev => { if (BUR && !ev.target.closest('#burbuja')) cerrarBurbuja(); });
