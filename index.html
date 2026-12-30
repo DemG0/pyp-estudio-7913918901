@@ -310,11 +310,19 @@ html.solo #sombra,html.solo #barra,html.solo #colLista,html.solo #panel,html.sol
 #escena.damero{background:repeating-conic-gradient(#8d8a84 0 25%,#a09d96 0 50%) 0 0/26px 26px}
 .trio{grid-template-columns:repeat(2,minmax(0,1fr))}.suelto{line-height:1.1}
 @media (max-width:819px){.trio{grid-template-columns:minmax(0,1fr)}.filaCapa{gap:4px}.filaCapa button{padding:0;width:46px}.filaCapa button span{display:none}.filaCapa button:empty::after,.filaCapa button:has(span)::after{content:'↓';font-size:24px}#panel .filaCapa label{gap:7px;line-height:1.05;font-size:18px}#extras .ancho{display:none}#extras button{padding:0 12px;font-size:17px}}
-@media (max-height:560px){#extras button{display:none}#extras #bGrande{display:block}}
-#deCarta{width:100%;min-height:50px;margin:0 0 14px;padding:0 8px;border:2px solid var(--oro);border-radius:10px;background:var(--caja);color:inherit;font:inherit;font-size:22px}
+/* editar: carta, tipos, pestañas y panel. Los siete pasos, la barra de progreso y los botones de abajo ya no salen */
+#casillas,#pie,#progreso,#cuenta,#bCopiar,#extras{display:none!important}
+#app:not(.grande){grid-template:auto minmax(0,40%) auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:'barra' 'izq' 'pest' 'panel'}#app:not(.grande) #colLista{display:none}
+#bListo{min-height:44px;padding:0 24px;border:0;border-radius:22px;background:var(--oro);color:var(--tinta);font-size:21px}.grande #bListo,.grande #pest{display:none}
+#tiposC,#pest{display:flex;gap:8px;overflow:auto hidden;scrollbar-width:none;padding:4px 12px 8px;position:relative}#tiposC button,#pest button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--linea);border-radius:22px;background:var(--caja);font-size:19px}
+#tiposC button:first-child{margin-left:auto}#tiposC button:last-child{margin-right:auto}#tiposC i{font-style:normal;opacity:.7}#tiposC [aria-pressed=true]{background:var(--oro);border-color:var(--oro);color:var(--tinta)}
+#pest{grid-area:pest;gap:0;padding:0 6px;border-bottom:1px solid var(--linea)}#pest button{flex:1 1 auto;padding:0 6px;border:0;border-bottom:4px solid transparent;border-radius:0;background:none;color:var(--gris)}#pest [aria-pressed=true]{border-color:var(--oro);color:#f3f0e6}
+#panel section+section{margin-top:22px}#panel h2{font-size:26px}#panel .stat{grid-template-columns:minmax(0,1.1fr) 58px minmax(0,1.5fr);align-items:center;gap:0 10px}#panel .stat input[type=range]{grid-column:auto}
+html.solo #tiposC,html.solo #pest{display:none!important}
+@media (min-width:700px){#app:not(.grande){grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);grid-template-areas:'barra barra' 'izq pest' 'izq panel'}#pest{padding-top:8px}}
 /* en grande, las caras van debajo, en fila */
 #app.grande{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:'barra' 'izq' 'lista'}
-.grande #colLista{display:block!important;border:0;border-top:1px solid #24242d}.grande #bOrden,.grande #lista h2,.grande #lista div{display:none}
+.grande #colLista{display:flex!important;flex-direction:row;align-items:center;border:0;border-top:1px solid #24242d}.grande #bOrden{display:block;flex:none;width:66px;margin:0 0 0 10px;padding:3px 2px;font-size:15px}.grande #bOrden span{font-size:13px}.grande #lista h2,.grande #lista div{display:none}
 .grande #lista{position:relative;display:flex;gap:8px;padding:10px 12px 12px;overflow:auto hidden;overscroll-behavior:contain}
 .grande #lista button{display:block;flex:none;width:58px;margin:0;padding:0}.grande #lista button:first-of-type{margin-left:auto}.grande #lista button:last-of-type{margin-right:auto}.grande #lista .nota{display:block}
 .grande #mandos{padding:8px 12px 10px}#mandos #bVolver{background:var(--oro);border-color:var(--oro);color:var(--tinta)}
@@ -1829,25 +1837,37 @@ function abrirCapas() {
     try { await ESTUDIO().guardar(e.dataset.g || 'capa', { j: DATOS_PROV, k: P1.forma, simple: VISTA.simple, ocultas: VISTA.ocultas, capa: e.dataset.baja, lista: L, avance: s => e.textContent = s }); } finally { e.innerHTML = t; todos.forEach(q => q.disabled = false); }
   });
 }
-// En «Media» y «Stats» se elige de qué carta son los números
+// «Cartas» en una pantalla: la carta, sus tipos con la media de cada uno y las caras. Al editar, cinco pestañas en vez de los siete pasos.
 const nombreCarta = k => ({ r2: 'Negra', r3: 'Blanca', r4: 'Azul' })[k] || TIPOS_CARTA[k].nombre.split(' · ')[1];      // los mismos nombres que en «Herramientas»
-function deQueCarta(p) {
-  const P = $('#panel'), D = DATOS_PROV, l = Object.keys(TIPOS_CARTA).filter(k => !(EN_COLUMNA[k] && !CON_R5.includes(D.id)));
-  P.querySelector('h2').textContent = p === 3 ? 'Media' : 'Stats'; P.querySelector('p').textContent = 'Cada carta tiene los suyos.';
-  P.querySelector('p').insertAdjacentHTML('afterend', `<select id="deCarta" aria-label="De qué carta">${l.map(k => `<option value="${k}" ${k === D.tipo ? 'selected' : ''}>${nombreCarta(k)} · ${D.nums[k].media}</option>`).join('')}</select>`);
-  P.insertAdjacentHTML('beforeend', '<button type="button" class="suelto" id="bTodas">Igualar en todas sus cartas</button>');
-  const nombres = () => P.querySelectorAll('#deCarta option').forEach(o => o.textContent = `${nombreCarta(o.value)} · ${D.nums[o.value].media}`); P.querySelector('#deCarta').onfocus = nombres;
-  $('#deCarta').onchange = e => { elegir(e.target.value); $('#deCarta').focus({ preventScroll: true }); };
-  $('#bTodas').onclick = e => { for (const k in D.nums) if (k !== D.tipo) D.nums[k] = { media: D.media, stats: D.stats.map(s => [...s]) }; guardar(); nombres(); e.target.textContent = 'Hecho ✓'; };
+const PEST = [['Números', 3, [3, 4]], ['Datos', 0, [0, 2]], ['Foto', 1, [1]], ['País', 5, [5]]];
+$('#extras').insertAdjacentHTML('beforebegin', '<nav id="tiposC" aria-label="Tipo de carta"></nav>'); $('#izq').insertAdjacentHTML('afterend', '<nav id="pest" aria-label="Qué cambiar"></nav>'); $('#bCopiar').insertAdjacentHTML('afterend', '<button type="button" id="bListo">Listo</button>');
+$('#bListo').onclick = () => { if (enCapas) abrirPaso(3); verGrande(true); };
+$('#panel').onsubmit = e => e.preventDefault(); $('#panel').onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); } };
+function pintarTipos() {
+  const T = $('#tiposC'), D = DATOS_PROV, x = T.scrollLeft; if (!D.nums) return;
+  T.innerHTML = Object.keys(TIPOS_CARTA).filter(k => !(EN_COLUMNA[k] && !CON_R5.includes(D.id))).map(k => `<button type="button" data-k="${k}" aria-pressed="${k === D.tipo}">${nombreCarta(k)} <i>${D.nums[k].media}</i></button>`).join(''); T.scrollLeft = x;
+  T.querySelectorAll('button').forEach(b => b.onclick = () => { elegir(b.dataset.k); $(`#tiposC [data-k="${b.dataset.k}"]`).focus({ preventScroll: true }); });
+  const a = T.querySelector('[aria-pressed=true]'); if (a && (a.offsetLeft < T.scrollLeft || a.offsetLeft + a.offsetWidth > T.scrollLeft + T.clientWidth)) T.scrollLeft = a.offsetLeft - (T.clientWidth - a.offsetWidth) / 2;
 }
-const pasoNormal = abrirPaso; abrirPaso = (...a) => { enCapas = false; pasoNormal(...a); if (a[0] === 3 || a[0] === 4) deQueCarta(a[0]); pintarBotones(); };
-const elegirNormal = elegir; elegir = k => { elegirNormal(k); if (listo && !MODO && !enCapas && (ESTADO.paso === 3 || ESTADO.paso === 4)) abrirPaso(ESTADO.paso); };
-const textosNormal = pintarTextos; pintarTextos = () => { textosNormal(); const o = $('#deCarta')?.selectedOptions[0]; if (o) o.textContent = `${nombreCarta(o.value)} · ${DATOS_PROV.media}`; };
-// «Cartas» se abre en grande: la carta, las caras debajo y «Editar», que lleva a la media
+function pintarPest() {
+  $('#pest').innerHTML = [...PEST.map(([n, p, l]) => [n, p, !enCapas && l.includes(ESTADO.paso)]), ['Capas', 'c', enCapas]].map(([n, p, on]) => `<button type="button" data-p="${p}" aria-pressed="${on}">${n}</button>`).join('');
+  $('#pest').querySelectorAll('button').forEach(b => b.onclick = () => { b.dataset.p === 'c' ? abrirCapas() : abrirPaso(+b.dataset.p); $(`#pest [data-p="${b.dataset.p}"]`).focus({ preventScroll: true }); });
+}
+const junta = (...f) => D => { const P = $('#panel'), g = f.map(k => { k(D); const s = document.createElement('section'); s.append(...P.childNodes); return s; }); P.replaceChildren(...g); };
+{ const [d0, , d2, d3, d4] = DIBUJO; DIBUJO[0] = DIBUJO[2] = junta(d0, d2);
+  DIBUJO[3] = DIBUJO[4] = D => {
+    junta(d3, d4)(D); const [a, b] = $('#panel').children; a.querySelector('h2').textContent = `Media de la ${nombreCarta(D.tipo)}`; b.querySelector('h2').textContent = `Stats de la ${nombreCarta(D.tipo)}`; a.querySelector('p').remove(); b.querySelector('p').textContent = 'Son solo de esta carta: las otras no cambian.'; $('#bAzar').remove();
+    b.insertAdjacentHTML('beforeend', '<button type="button" class="suelto" id="bTodas">Poner estos números en todas sus cartas</button>');
+    $('#bTodas').onclick = e => { for (const k in D.nums) if (k !== D.tipo) D.nums[k] = { media: D.media, stats: D.stats.map(s => [...s]) }; guardar(); pintarTipos(); e.target.textContent = 'Hecho ✓'; };
+  }; }
+const pasoNormal = abrirPaso; abrirPaso = (p, escribir) => { enCapas = false; pasoNormal(p, escribir); if (escribir && p === 2) { $('#iPos').focus(); $('#iPos').select(); } pintarBotones(); pintarPest(); pintarTipos(); };
+const capasNormal = abrirCapas; abrirCapas = () => { capasNormal(); pintarPest(); };
+const elegirNormal = elegir; elegir = k => { elegirNormal(k); if (!listo || MODO) return; pintarTipos(); if (!enCapas && !enGrande() && (ESTADO.paso === 3 || ESTADO.paso === 4)) abrirPaso(ESTADO.paso); };
+const textosNormal = pintarTextos; pintarTextos = () => { textosNormal(); const i = $('#tiposC [aria-pressed=true] i'); if (i) i.textContent = DATOS_PROV.media; };
 $('#bVolver').textContent = 'Editar'; $('#bVolver').onclick = () => { verGrande(false); abrirPaso(3); };
 const listaNormal = pintarLista; pintarLista = mover => { const l = $('#lista'), x = l.scrollLeft; listaNormal(mover); if (!enGrande()) return; l.scrollLeft = x; if (mover) centrarLista(); };
 const centrarLista = () => { const l = $('#lista'), a = l.querySelector('[aria-current]'); if (a) l.scrollLeft = a.offsetLeft - l.offsetLeft - (l.clientWidth - a.offsetWidth) / 2; };
-const grandeNormal = verGrande; verGrande = si => { grandeNormal(si); pintarLista(!si); if (si) centrarLista(); };
+const grandeNormal = verGrande; verGrande = si => { grandeNormal(si); pintarLista(!si); pintarTipos(); if (si) centrarLista(); };
 const jugadorNormal = abrirJugador; abrirJugador = (...a) => { const c = enCapas; jugadorNormal(...a); if (c) abrirCapas(); };
 pintarBotones();
 
