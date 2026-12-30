@@ -185,7 +185,7 @@ body.video #vista.grande .mandosV{justify-content:center}body.video #vista.grand
   body.video #vista:not(.grande){flex-direction:row;align-items:stretch}body.video #vista:not(.grande) #marco{flex:0 0 min(42%,330px)}body.video #vista:not(.grande) #linea{flex:1 1 0;min-width:0;overflow-y:auto}body.video #vista:not(.grande) #bajo{max-height:none}
   body.video #vista:not(.grande) .mandosV{flex-wrap:wrap}body.video #vista #bVerG{right:auto;left:12px;top:12px}
 }
-#apartados [hidden]{display:none}.unIf>:last-child{flex:0 0 58px}.unIf input{text-align:center;padding-left:4px;padding-right:4px}
+#apartados [hidden]{display:none}.unIf .fila>:last-child{flex:0 0 58px}.unIf{margin-bottom:16px}.cabIf{display:flex;align-items:center;justify-content:space-between;min-height:44px}.cabIf button{min-height:44px;padding:0 14px;border:1px solid #c9c4b4;border-radius:8px;background:none;color:#b3142a;cursor:pointer}.unIf input{text-align:center;padding-left:4px;padding-right:4px}
 </style>
 </head>
 <body>
@@ -2579,10 +2579,10 @@ function pieDeFoto(tipo, e, v) {
     `¿Quién fue el mejor${e.c.rival ? ` contra ${r}` : ''}? 🗳️\n\n${op}\n\nDeja tu número en los comentarios 👇`,
     `Urnas abiertas en la oficina de correos 📮\n\n${op}\n\nVota abajo. Votarse a uno mismo está feo, pero cuenta.`,
     `Tú decides quién se lleva el sobre al mejor del partido ✉️\n\n${op}\n\nMañana, el resultado.`], v) + fin; }
-  if (tipo === 'ifs') { const l = lista(e.ifs.map(q => bonito(q.nombre))), con = e.c.rival ? `${m} contra ${r}. ` : ''; return elige([
-    `📮 Carta especial para ${l}.\n\n${con}Los 3 IF del partido, entregados en mano.`,
-    `Se abre el buzón y salen tres 📬\n\n${l}. ${con}¿Falta alguno? Reclamaciones, en los comentarios 👇`,
-    `Los 3 IF del partido ✉️\n\n${e.ifs.map((q, i) => `${i + 1}. ${bonito(q.nombre)}`).join('\n')}\n\n${con}Mañana no hay quien los aguante.`], v) + fin; }
+  if (tipo === 'ifs') { const l = lista(e.ifs.map(q => bonito(q.nombre))), con = e.c.rival ? `${m} contra ${r}. ` : '', n1 = e.ifs.length === 1; return elige([
+    `📮 Carta especial para ${l}.\n\n${con}${n1 ? 'El IF del partido, entregado' : `Los ${e.ifs.length} IF del partido, entregados`} en mano.`,
+    `Se abre el buzón y ${n1 ? 'sale uno' : 'salen ' + CUANTOS[e.ifs.length]} 📬\n\n${l}. ${con}¿Falta alguno? Reclamaciones, en los comentarios 👇`,
+    `${n1 ? 'El IF' : `Los ${e.ifs.length} IF`} del partido ✉️\n\n${e.ifs.map((q, i) => `${i + 1}. ${bonito(q.nombre)}`).join('\n')}\n\n${con}Mañana no hay quien ${n1 ? 'lo' : 'los'} aguante.`], v) + fin; }
   if (tipo === 'mvp') return elige([
     `🏅 El mejor del partido: ${n}.\n\n${e.c.rival ? `${m} contra ${r} y él ha repartido más que nadie.` : 'Hoy ha repartido más que nadie.'} Que alguien le guarde sitio en la barra.`,
     `${n}, qué barbaridad 👏\n\nMejor del partido y sin discusión. Bueno, con discusión en el grupo, como siempre.`,
@@ -2924,19 +2924,31 @@ PIEZAS.votacion = (e, H) => {
 };
 
 /* === IFs DEL PARTIDO === */
-// Tres cartas elegidas de cada partido. En imagen salen las tres juntas; en vídeo, llegan en un sobre dentro del buzón.
+// Las cartas elegidas de cada partido: tres de entrada, de 1 a 9. En imagen salen todas juntas; en vídeo, llegan en un sobre dentro del buzón.
 // La entrada del buzón (hasta el negro) es un vídeo ya hecho, con dos fondos; desde el negro se dibuja aquí, así que cartas y textos cambian al momento.
-const ifsDe = () => { const p = E.partido, a = (p.ifs || []).filter(jug), l = [...new Set([...a, p.mvp, ...Object.entries(p.goles).filter(q => q[1] > 0).sort((x, y) => y[1] - x[1]).map(q => q[0]), ...[...BASE].sort((x, y) => p.lista.includes(y.id) - p.lista.includes(x.id) || y.media - x.media).map(j => j.id)])]; return l.filter(jug).slice(0, 3); };
+const MAX_IFS = 9, ifsN = () => Math.max(1, Math.min(MAX_IFS, BASE.length, Math.round(+E.partido.ifsN) || 3));
+const ifsDe = () => { const p = E.partido, a = (p.ifs || []).filter(jug), l = [...new Set([...a, p.mvp, ...Object.entries(p.goles).filter(q => q[1] > 0).sort((x, y) => y[1] - x[1]).map(q => q[0]), ...[...BASE].sort((x, y) => p.lista.includes(y.id) - p.lista.includes(x.id) || y.media - x.media).map(j => j.id)])]; return l.filter(jug).slice(0, ifsN()); };
 function ponerIf(i, id) { const l = ifsDe(), o = l.indexOf(id); if (o >= 0) l[o] = l[i]; l[i] = id; E.partido.ifs = l; }      // si ya estaba, se cambian el sitio
 // Cada IF lleva su tipo de carta: el elegido, el suyo si ya tiene una especial o, si no, la negra. Se guarda con el partido y con el jugador.
 const tipoIf = id => { const k = E.partido.ifsTipo?.[id], j = jug(id); return TIPOS_C[k] ? k : j.tipo !== 'r1' && TIPOS_C[j.tipo] ? j.tipo : 'r2'; };
 const cartasIf = () => ifsDe().map(id => V.conTipo(jug(id), tipoIf(id)));
-const elegirIf = i => `<div class="fila unIf"><label>${['El primero en salir', 'El segundo', 'El tercero'][i]}<select data-if="${i}">${BASE.map(j => `<option value="${j.id}" ${j.id === ifsDe()[i] ? 'selected' : ''}>${esc(j.nombre)}</option>`).join('')}</select></label><label>Su carta<select data-ift="${i}">${opciones(TIPOS_C, tipoIf(ifsDe()[i]))}</select></label>${dato(cartasIf()[i], 'media', 'Media', cartasIf()[i].media, NUM2)}</div>`;
+const ORDEN = ['El primero', 'El segundo', 'El tercero', 'El cuarto', 'El quinto', 'El sexto', 'El séptimo', 'El octavo', 'El noveno'], CUANTOS = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+const elegirIf = i => { const j = cartasIf()[i]; if (!j) return ''; return `<div class="unIf"><div class="cabIf"><b>${ORDEN[i]} en salir</b>${ifsN() > 1 ? `<button type="button" data-ifquita="${i}" aria-label="Quitar a ${esc(bonito(j.nombre))}">Quitar</button>` : ''}</div><div class="fila"><label>Jugador<select data-if="${i}">${BASE.map(q => `<option value="${q.id}" ${q.id === j.id ? 'selected' : ''}>${esc(q.nombre)}</option>`).join('')}</select></label><label>Su carta<select data-ift="${i}">${opciones(TIPOS_C, tipoIf(j.id))}</select></label>${dato(j, 'media', 'Media', j.media, NUM2)}</div></div>`; };
+const elegirIfs = () => ifsDe().map((_, i) => elegirIf(i)).join('') + (ifsN() < MAX_IFS ? `<label class="masIf">Añadir otro jugador<select data-ifmas><option value="">+ Elige a quién</option>${BASE.filter(j => !ifsDe().includes(j.id)).map(j => `<option value="${j.id}">${esc(j.nombre)}</option>`).join('')}</select></label>` : '') + `<p class="nota">Pueden salir hasta ${MAX_IFS}. Con más cartas, el vídeo se alarga solo. Se guardan con cada partido.</p>`;
+function ponerIfs(l) { E.partido.ifs = l; E.partido.ifsN = l.length; }
+document.addEventListener('click', ev => { const b = ev.target.closest?.('[data-ifquita]'); if (!b || !E || ifsN() < 2) return; const caja = b.closest('#bajo,#panel'), l = ifsDe(); l.splice(+b.dataset.ifquita, 1); ponerIfs(l); cerrarBurbuja(); if (esVideo()) VT.t = asentada(); todo(); caja?.querySelector('[data-ifmas]')?.focus({ preventScroll: true }); });
+// Dónde va cada carta: n cartas en filas, llenando desde abajo (la última en salir queda arriba). Devuelve el centro y el ancho de cada una.
+const FILAS_IF = [, [1], [2], [2, 1], [2, 2], [3, 2], [3, 3], [2, 3, 2], [3, 2, 3], [3, 3, 3]];
+function sitiosIfs(n, y0, y1, ancho = 1000, hueco = 22) {
+  const F = FILAS_IF[n], w = Math.min((ancho - hueco * (Math.max(...F) - 1)) / Math.max(...F), ((y1 - y0 - hueco * (F.length - 1)) / F.length) * CW / CH, 700), h = w * CH / CW, alto = h * F.length + hueco * (F.length - 1), abajo = (y0 + y1 + alto) / 2;
+  return F.flatMap((q, f) => Array.from({ length: q }, (_, i) => ({ x: ANCHO / 2 + (i - (q - 1) / 2) * (w + hueco), y: abajo - h / 2 - f * (h + hueco), w })));
+}
+const sitiosVideo = n => n === 3 ? [[313, 1329], [767, 1329], [540, 790]].map(([x, y]) => ({ x, y, w: 422 })) : sitiosIfs(n, 490, 1640);
 PIEZAS.ifs = (e, H) => {
   const M = temaDe(e), S = H > 1500, m = ANCHO / 2, y0 = S ? 250 : 54, t = cabe(e.c.titulo, 'let', S ? 250 : 190, 960, 1), y1 = y0 + t * CAP, t2 = cabe(e.c.titulo2, 'let', S ? 110 : 92, 960, 2), y2 = y1 + 20 + t2 * CAP;
   const par = juntar(e.c.rival && `PYP ${e.gn}-${e.gr} ${MAYUS(e.c.rival)}`, e.c.jornada), y3 = y2 + (par ? 62 : 0), arr = y3 + 34, fin = S ? 1590 : 1310, h = Math.min((fin - arr) / 1.93, 760), k = h / CH, w = CW * k, ab = fin - h, sep = Math.min(w / 2 + 14, 270);
   return [fondoPieza(M, H), { n: 'Titular', hijos: [T('Título', e.c.titulo, m, y1, t, M.tx, { al: 'c', tr: 1 }), T('Título, segunda parte', e.c.titulo2, m, y2, t2, M.re, { al: 'c', tr: 2 }), par && TC('Partido', par, m, y3, 54, 960, M.tx, { al: 'c', tr: 1 })].filter(Boolean) },
-    ...[[m - sep, ab, 0], [m + sep, ab, 1], [m, arr, 2]].map(([x, y, i]) => ({ ...carta(e.ifs[i], e.ifs[i].tipo, x - w / 2, y, k, {}), n: 'IF ' + (i + 1) }))];
+    ...(e.ifs.length === 3 ? [[m - sep, ab, k], [m + sep, ab, k], [m, arr, k]] : sitiosIfs(e.ifs.length, arr, fin).map(q => [q.x, q.y - q.w * CH / CW / 2, q.w / CW])).map(([x, y, k], i) => ({ ...carta(e.ifs[i], e.ifs[i].tipo, x - CW * k / 2, y, k, {}), n: 'IF ' + (i + 1) }))];
 };
 
 /* La entrada ya hecha: archivos aparte, que solo se bajan al abrir este vídeo */
@@ -2947,8 +2959,8 @@ const buzonDe = n => pedir('buzonV_' + n, async () => {
   await traer(n); const v = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(deB64(BUZON_WEB[n], 'video/mp4'));
   await new Promise((ok, mal) => { v.onloadeddata = ok; v.onerror = () => mal(new Error('buzón')); v.load(); }); BUZON_WEB[n] = null; BZ[n] = v; v.onseeked = () => { if (!VT.play && !v.fijo) cuadroVideo(); }; return v;
 });
-// La escena se reparte sola: el buzón dura siempre lo mismo y las cartas se quedan con el resto. Por debajo de 13 s, todo va más deprisa.
-function tiemposIfs(dur) { const S = Math.max(13, dur), cada = (S - 10.7) / 3; return { rapido: S / dur, cada, negro: NEGRO, solapa: 7.25, cartas: 7.6, trio: 7.45 + cada * 3, fin: S }; }
+// La escena se reparte sola: el buzón dura siempre lo mismo y las cartas se quedan con el resto. Con menos de 0,77 s por carta (13 s si son tres), todo va más deprisa.
+function tiemposIfs(dur, n = ifsN()) { const S = Math.max(10.7 + n * 2.3 / 3, dur), cada = (S - 10.7) / n; return { n, rapido: S / dur, cada, negro: NEGRO, solapa: 7.25, cartas: 7.6, trio: 7.45 + cada * n, fin: S }; }
 const buzonEn = (prep, T) => { let i = prep.length - 1; while (i > 0 && T < prep[i].ini) i--; const P = prep[i]; return P.s.k === 'buzon' && P.B.v ? { v: P.B.v, t: (T - P.ini) * P.B.T.rapido } : null; };
 // Espera a que el vídeo de la entrada enseñe justo ese momento: para guardar, portada y escenas sueltas.
 async function buzonListo(prep, T) {
@@ -2987,12 +2999,12 @@ function textosIfs(s) {
   const tit = MAYUS(textoEscena(s, 'titulo')), sub = MAYUS(textoEscena(s, 'texto')), m = ANCHO / 2, L = E.letra.ifs || {};
   return [TC('Título', tit, m, 372, 150, 960, L.tx || C.hueso, { al: 'c', tr: 2 }), TC('Frase', sub, m, 446, 72, 960, L.re || '#e9bd55', { al: 'c', tr: 2 })];
 }
-// Desde el negro: llega el sobre, sale cada carta y se juntan las tres. t, en segundos de la escena.
+// Desde el negro: llega el sobre, sale cada carta y se juntan todas. t, en segundos de la escena.
 function pintarIfs(c, P, seg) {
   const { v, T, planas } = P.B, t = seg * T.rapido; c.fillStyle = '#000'; c.fillRect(0, 0, ANCHO, VH);
   if (t < T.negro) { if (v) { if (!v.fijo) buzonVivo(v, t, T.rapido); c.drawImage(v, 0, 0, ANCHO, VH); } else { const i = IMG.escudo; c.globalAlpha *= .9; c.drawImage(i, 390, 760, 300, 400); } return; }
   if (v && !v.paused) v.pause();
-  const D = T.cada, nC = t - T.cartas, tres = [0, 1, 2], g = tres.reduce((a, i) => a + golpe(t, T.cartas + i * D + .84, .09), 0) + 1.4 * golpe(t, T.trio + .55, .1), fov = 40 - tres.reduce((a, i) => a + 7 * loma(t, T.cartas + i * D + .62, T.cartas + i * D + 1.05), 0) + 10 * golpe(t, T.trio + .02, .16), Z = .36397 / Math.tan(fov * Math.PI / 360), px = z => 2637.6 / z;
+  const D = T.cada, nC = t - T.cartas, n = planas.length, tres = planas.map((_, i) => i), SV = sitiosVideo(n), espera = Math.min(.09, .3 / n), g = tres.reduce((a, i) => a + golpe(t, T.cartas + i * D + .84, .09), 0) + 1.4 * golpe(t, T.trio + .55, .1), fov = 40 - tres.reduce((a, i) => a + 7 * loma(t, T.cartas + i * D + .62, T.cartas + i * D + 1.05), 0) + 10 * golpe(t, T.trio + .02, .16), Z = .36397 / Math.tan(fov * Math.PI / 360), px = z => 2637.6 / z;
   c.save(); c.translate(540, 960); c.scale(Z, Z); c.translate(-14 * g * Math.sin(t * 97), 14 * g * Math.sin(t * 121 + 1)); c.rotate(.012 * g * Math.sin(t * 83));
   // luz de detrás
   const so = sua(paso(T.solapa, T.solapa + .34, t)); let br = 0; tres.forEach(i => { const s = nC - i * D; if (s > 0) br = Math.max(br, Math.exp(-(((s - .85) / .28) ** 2)) * .9, s < D ? .22 * lim(s * 3) : 0); });
@@ -3001,33 +3013,33 @@ function pintarIfs(c, P, seg) {
   const vv = sale(paso(T.negro + .03, T.negro + .55, t)), baja = sua(paso(T.cartas + .35, T.cartas + .95, t)), vete = sua(paso(T.trio - .25, T.trio + .2, t)), pulso = tres.reduce((a, i) => a + Math.exp(-(((nC - i * D - .05) / .09) ** 2)), 0);
   const pz = px(mez(16, 2.25, vv)), ks = 1.75 * (1 + pulso * .04 + .1 * loma(t, T.negro + .3, T.negro + .6)) * pz / 1000, sobre = f => { if (vete >= 1) return; c.save(); c.translate(0, (.12 + .47 * baja + .7 * vete - Math.sin(t * 2) * .006 - pulso * .02) * pz); c.rotate((1 - vv) * 5); c.scale(ks, ks); f(c, so); c.restore(); };
   const una = i => {
-    const s = nC - i * D, ult = i === 2; if (s <= 0 || (!ult && s > D + .12 && t <= T.trio)) return;
-    const sube = sale(paso(0, .4, s)), gr = sua(paso(.28, .85, s)), va = ult ? 0 : paso(D - .22, D + .12, s) ** 2, q = i ? 1 : -1;
+    const s = nC - i * D, ult = i === n - 1; if (s <= 0 || (!ult && s > D + .12 && t <= T.trio)) return;
+    const sube = sale(paso(0, .4, s)), gr = sua(paso(.28, .85, s)), va = ult ? 0 : paso(D - .22, D + .12, s) ** 2, q = i % 2 ? 1 : -1;
     let x = 0, y = i ? mez(-.62, -.13, sube) : mez(-.14, .30, sube), z = 2.25, w = mez(.30, .40, sube); y = mez(y, .04, gr); z = mez(z, 2, sua(paso(.26, .42, s))); w = mez(w, .80, gr); let ry = -(1 - sua(paso(.4, .95, s))) * Math.PI * 2 + Math.sin((s - .85) * 1.7) * .16 * gr, rz = -va * q * .35; w *= 1 + .05 * Math.exp(-(((s - .9) / .1) ** 2)); x += va * q * 1.1; y += va * .25;
-    if (t > T.trio) { const fin = sale(paso(T.trio + i * .09 * (ult ? 0 : 1), T.trio + .75 + i * .09, t)), [fx, fy] = [[-.172, -.28], [.172, -.28], [0, .129]][i]; x = mez(ult ? 0 : q * 1.1, fx, fin); y = mez(ult ? .04 : fy - .2, fy, fin); w = mez(ult ? .80 : .6, .32, fin); rz = (1 - fin) * (ult ? 0 : -q * .5); z = 2; ry = mez(ry, Math.sin(t * 1.3 + i * 1.3) * .13, fin); }
+    if (t > T.trio) { const fin = sale(paso(T.trio + i * espera * (ult ? 0 : 1), T.trio + .75 + i * espera, t)), fx = (SV[i].x - 540) / 1318.8, fy = (960 - SV[i].y) / 1318.8; x = mez(ult ? 0 : q * 1.1, fx, fin); y = mez(ult ? .04 : fy - .2, fy, fin); w = mez(ult ? .80 : .6, SV[i].w / 1318.8, fin); rz = (1 - fin) * (ult ? 0 : -q * .5); z = 2; ry = mez(ry, Math.sin(t * 1.3 + i * 1.3) * .13, fin); }
     const p = px(z), e = w * p / CW; c.save(); c.translate(x * p, -y * p); c.rotate(-rz); pintarCarta3D(c, planas[i], -CW / 2 * e, -CH / 2 * e, e, ry); c.restore();
   };
   const dentro = i => t <= T.trio && nC - i * D < .34; sobre(sobreAtras); tres.filter(dentro).forEach(una); sobre(sobreDelante); tres.filter(i => !dentro(i)).forEach(una);
-  const pt = px(2.12); for (let i = 0; i < 150; i++) { const s = nC - (i % 3) * D - .72; if (s <= 0 || s >= 1.3) continue; const a = az(i) * Math.PI * 2, r = (1 - Math.exp(-s * 3)) / 3 * (.5 + az(i + 9)) * 2.2, k = (.6 + az(i + 4)) * (1 - s / 1.3) * pt; c.save(); c.translate(Math.cos(a) * r * pt, -(.04 + Math.sin(a) * r * 1.3 - .3 * s * s) * pt); c.rotate(i); c.scale(Math.cos(s * 5 + i * 2), Math.cos(s * 6 + i)); c.fillStyle = TROCITOS[i % 4]; c.fillRect(-.0055 * k, -.009 * k, .011 * k, .018 * k); c.restore(); }
+  const pt = px(2.12); for (let i = 0; i < 50 * n; i++) { const s = nC - (i % n) * D - .72; if (s <= 0 || s >= 1.3) continue; const a = az(i) * Math.PI * 2, r = (1 - Math.exp(-s * 3)) / 3 * (.5 + az(i + 9)) * 2.2, k = (.6 + az(i + 4)) * (1 - s / 1.3) * pt; c.save(); c.translate(Math.cos(a) * r * pt, -(.04 + Math.sin(a) * r * 1.3 - .3 * s * s) * pt); c.rotate(i); c.scale(Math.cos(s * 5 + i * 2), Math.cos(s * 6 + i)); c.fillStyle = TROCITOS[i % 4]; c.fillRect(-.0055 * k, -.009 * k, .011 * k, .018 * k); c.restore(); }
   c.restore();
   const k = sale(paso(T.trio + .3, T.trio + .85, t)); if (k > 0) { c.save(); c.globalAlpha *= k; c.translate(0, (1 - k) * -50); pintarLista(c, P.capas.filter(q => q.t)); c.restore(); }
   if (P.ultima) { const n = sua(paso(T.fin - .35, T.fin - .03, t)); if (n > .003) { c.fillStyle = `rgba(0,0,0,${n})`; c.fillRect(0, 0, ANCHO, VH); } }
 }
-const capasIfs = s => [{ n: 'Sombra', d: c => { c.fillStyle = '#000'; c.fillRect(0, 0, ANCHO, VH); } }, ...textosIfs(s), ...[[313, 1329], [767, 1329], [540, 790]].map(([x, y], i) => ({ n: 'IF ' + (i + 1), caja: [x - 211, y - 299, 422, 598], d() { } }))];
+const capasIfs = s => [{ n: 'Sombra', d: c => { c.fillStyle = '#000'; c.fillRect(0, 0, ANCHO, VH); } }, ...textosIfs(s), ...sitiosVideo(ifsN()).map(({ x, y, w }, i) => ({ n: 'IF ' + (i + 1), caja: [x - w / 2, y - w * CH / CW / 2, w, w * CH / CW], d() { } }))];
 async function prepararIfs(s, e, q) {
   const ifs = e.ifs; await preparar(ifs); const planas = []; for (const j of ifs) planas.push(await cartaPlana(j, j.tipo, E.simple, Math.min(1.45, q * 1.45))); let v = null;
   try { v = await buzonDe(ANIMUS[s.ani] ? s.ani : 'blanco'); } catch (err) { avisar('No se ha podido cargar el buzón. Comprueba la conexión y vuelve a abrir el apartado.'); }
-  return { v, planas, T: tiemposIfs(s.s) };
+  return { v, planas, T: tiemposIfs(s.s, planas.length) };
 }
 
 /* Sonido del buzón: los trozos se colocan según lo que dure la escena */
 const SON = { ctx: null, f: null, buf: null, clave: '' };
 const haySonido = () => E.tipo === 'ifs' && E.sonido !== false && video().esc.some(s => s.k === 'buzon');
 async function mezclaSonido() {
-  if (!haySonido()) return null; const Of = window.OfflineAudioContext || window.webkitOfflineAudioContext, v = video(), clave = JSON.stringify([v.dur, v.esc.map(s => [s.k, s.s.toFixed(3)])]); if (!Of) return null; if (SON.clave === clave) return SON.buf;
+  if (!haySonido()) return null; const Of = window.OfflineAudioContext || window.webkitOfflineAudioContext, v = video(), clave = JSON.stringify([v.dur, ifsN(), v.esc.map(s => [s.k, s.s.toFixed(3)])]); if (!Of) return null; if (SON.clave === clave) return SON.buf;
   await traer('sonido'); const o = new Of(2, Math.round(v.dur * 48000), 48000), trozo = {};
   for (const [n, b] of Object.entries(BUZON_WEB.sonido)) trozo[n] = await pedir('son_' + n, async () => { const x = await deB64(b).arrayBuffer(); return await new Promise((ok, mal) => { const p = o.decodeAudioData(x, ok, mal); p?.catch?.(() => { }); }); });
-  let a = 0; for (const s of v.esc) { if (s.k === 'buzon') { const T = tiemposIfs(s.s), k = T.rapido, g = o.createGain(); g.connect(o.destination); g.gain.setValueAtTime(1, Math.max(0, a + s.s - .35)); g.gain.linearRampToValueAtTime(0, a + s.s); for (const [n, t] of [['entrada', 0], ['carta', T.cartas], ['carta', T.cartas + T.cada], ['carta', T.cartas + T.cada * 2], ['trio', T.trio]]) { const f = o.createBufferSource(); f.buffer = trozo[n]; f.playbackRate.value = n === 'entrada' ? k : 1; f.connect(g); f.start(a + t / k); } } a += s.s; }
+  let a = 0; for (const s of v.esc) { if (s.k === 'buzon') { const T = tiemposIfs(s.s), k = T.rapido, g = o.createGain(); g.connect(o.destination); g.gain.setValueAtTime(1, Math.max(0, a + s.s - .35)); g.gain.linearRampToValueAtTime(0, a + s.s); for (const [n, t] of [['entrada', 0], ...Array.from({ length: T.n }, (_, i) => ['carta', T.cartas + T.cada * i]), ['trio', T.trio]]) { const f = o.createBufferSource(); f.buffer = trozo[n]; f.playbackRate.value = n === 'entrada' ? k : 1; f.connect(g); f.start(a + t / k); } } a += s.s; }
   const buf = await o.startRendering(); SON.buf = buf; SON.clave = clave; return buf;
 }
 function pararSonido() { try { SON.f?.stop(); } catch { /* ya parado */ } SON.f = null; SON.n = (SON.n || 0) + 1; }
@@ -3150,13 +3162,19 @@ async function grabarEnDirecto({ cv, c, dur, fps, dibuja, avance, bitrate }) {
 
 /* === HISTORIA EN VÍDEO === */
 // Cada apartado tiene su vídeo: una fila de escenas que suman entre 10 y 20 segundos. Todo se dibuja con las mismas capas que las imágenes.
-const ESCENAS = { focos: 'Focos', carta: 'Carta girando', datos: 'Media y stats', pieza: 'Pieza entera', texto: 'Texto grande', cierre: 'Cierre', buzon: 'Buzón y los 3 IF' };
+const ESCENAS = { focos: 'Focos', carta: 'Carta girando', datos: 'Media y stats', pieza: 'Pieza entera', texto: 'Texto grande', cierre: 'Cierre', buzon: 'Buzón y los IF' };
 const escenasPara = t => Object.fromEntries(Object.entries(ESCENAS).filter(([k]) => k !== 'buzon' || t === 'ifs'));
 const TRANS = { fundido: 'Fundido', franja: 'Franja', negro: 'A negro', corte: 'Corte' }, VH = 1920, VQ = 2 / 3, MINIMO = 1.5, T_TRANS = .5;
 const VT = { t: 0, play: false, sel: 0, prep: null, t0: 0 };
 const DE_SERIE = { escenario: [['focos', 6], ['carta', 5], ['cierre', 4]], jugador: [['focos', 5], ['datos', 5], ['pieza', 5]], mvp: [['texto', 2.5], ['focos', 5], ['pieza', 7.5]], convocatoria: [['texto', 3], ['pieza', 9], ['cierre', 3]], once: [['texto', 3], ['pieza', 9], ['cierre', 3]], resultado: [['texto', 2.5], ['pieza', 9.5], ['cierre', 3]], cartel: [['texto', 2.5], ['pieza', 7.5]], votacion: [['texto', 2.5], ['pieza', 7.5]], gol: [['texto', 2], ['pieza', 8]], cumple: [['focos', 5], ['pieza', 7], ['cierre', 3]], clasificacion: [['texto', 2.5], ['pieza', 7.5]], duelo: [['texto', 2.5], ['pieza', 7.5]], temporada: [['texto', 2.5], ['pieza', 9.5], ['cierre', 3]], ifs: [['buzon', 16]] };
 const escenasDe = t => DE_SERIE[t].map(([k, s], i) => ({ k, s, tr: i ? 'fundido' : 'corte', tema: '', id: '', mov: 'balanceo' }));
-const video = (t = E.tipo) => E.video[t] ||= { dur: DE_SERIE[t].reduce((a, q) => a + q[1], 0), esc: escenasDe(t) };
+const maxDur = () => E.tipo === 'ifs' ? 30 : 20;
+const video = (t = E.tipo) => { const v = E.video[t] ||= { dur: DE_SERIE[t].reduce((a, q) => a + q[1], 0), esc: escenasDe(t) }; if (t === 'ifs') largoIfs(v); return v; };
+// Cada IF de más o de menos sobre los tres de siempre suma o quita dos segundos al vídeo.
+function largoIfs(v) {
+  const n = ifsN(), d = (n - (v.nIf || 3)) * 2, s = v.esc.find(q => q.k === 'buzon'); v.nIf = n; if (!d || !s) return;
+  const a = v.dur; v.dur = Math.max(10, Math.min(30, a + d)); s.s += v.dur - a; if (s.s < MINIMO) cuadrar(v);
+}
 const esVideo = () => E.formato === 'video', escena = () => { const v = video(); VT.sel = Math.max(0, Math.min(VT.sel, v.esc.length - 1)); return v.esc[VT.sel]; };
 const inicioDe = i => video().esc.slice(0, i).reduce((a, s) => a + s.s, 0), conComa = s => s.toFixed(1).replace('.', ',');
 const enTiempo = t => { const l = video().esc; let a = 0; for (let i = 0; i < l.length; i++) { if (t < a + l[i].s || i === l.length - 1) return { i, t: t - a }; a += l[i].s; } };
@@ -3323,15 +3341,15 @@ function saltarEscena(n) {
 }
 function pintarLinea() {
   const L = $('#linea'), foco = document.activeElement?.closest?.('#linea') && document.activeElement.id; L.hidden = !esVideo() || VISTA !== 'piezas'; if (L.hidden) return; const v = video();
-  L.innerHTML = `<div class="mandosV"><div class="botV" role="group" aria-label="Reproducir">${mandoV('escA', 'Escena anterior', 'M6 5h3v14H6zM20 5v14L10 12z')}${mandoV('menos', 'Un segundo atrás', 'M12 5v14L3 12zM21 5v14l-9-7z')}<button type="button" id="play" data-v="play" aria-pressed="${VT.play}">${VT.play ? 'Parar' : 'Ver'}</button>${mandoV('mas1', 'Un segundo adelante', 'M12 5v14l9-7zM3 5v14l9-7z')}${mandoV('escD', 'Escena siguiente', 'M15 5h3v14h-3zM4 5v14l10-7z')}</div><output id="reloj"></output><label>Duración <input type="range" id="dura" min="10" max="20" step="1" value="${v.dur}"><b>${v.dur} s</b></label></div>
+  L.innerHTML = `<div class="mandosV"><div class="botV" role="group" aria-label="Reproducir">${mandoV('escA', 'Escena anterior', 'M6 5h3v14H6zM20 5v14L10 12z')}${mandoV('menos', 'Un segundo atrás', 'M12 5v14L3 12zM21 5v14l-9-7z')}<button type="button" id="play" data-v="play" aria-pressed="${VT.play}">${VT.play ? 'Parar' : 'Ver'}</button>${mandoV('mas1', 'Un segundo adelante', 'M12 5v14l9-7zM3 5v14l9-7z')}${mandoV('escD', 'Escena siguiente', 'M15 5h3v14h-3zM4 5v14l10-7z')}</div><output id="reloj"></output><label>Duración <input type="range" id="dura" min="10" max="${maxDur()}" step="1" value="${v.dur}"><b>${v.dur} s</b></label></div>
     <input type="range" id="cabezal" aria-label="Momento del vídeo" min="0" max="${v.dur}" step="0.01" value="${VT.t}">
     <div id="pista">${v.esc.map((s, i) => `<button type="button" data-esc="${i}" aria-pressed="${i === VT.sel}" style="flex-grow:${s.s}"><b>${ESCENAS[s.k]}</b><i>${conComa(s.s)} s</i></button>${i < v.esc.length - 1 ? `<span class="tirador" data-tira="${i}" role="slider" tabindex="0" aria-label="Corte entre la escena ${i + 1} y la ${i + 2}" aria-valuemin="0" aria-valuemax="${v.dur}" aria-valuenow="${inicioDe(i + 1).toFixed(1)}"></span>` : ''}`).join('')}</div>`;
   pintarBajo(); cuadroVideo(); if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
 }
 function pintarTiempos() { const b = document.querySelectorAll('#pista [data-esc]'); video().esc.forEach((s, n) => { b[n].style.flexGrow = s.s; b[n].querySelector('i').textContent = conComa(s.s) + ' s'; }); cuadroVideo(); }
-function reIni() { let a = 0; VT.prep?.forEach(P => { P.ini = a; a += P.s.s; if (P.B) P.B.T = tiemposIfs(P.s.s); }); guardar(); }
+function reIni() { let a = 0; VT.prep?.forEach(P => { P.ini = a; a += P.s.s; if (P.B) P.B.T = tiemposIfs(P.s.s, P.B.planas.length); }); guardar(); }
 function moverCorte(i, seg) { const a = video().esc[i], b = video().esc[i + 1], d = Math.max(MINIMO - a.s, Math.min(b.s - MINIMO, seg)); a.s += d; b.s -= d; reIni(); }
-function ponerDuracion(n) { const v = video(), p = VT.t / v.dur; v.dur = Math.max(10, Math.min(20, n)); cuadrar(); reIni(); VT.t = p * v.dur; VT.t0 = performance.now() - VT.t * 1000; $('#cabezal').max = v.dur; $('#dura').nextElementSibling.textContent = v.dur + ' s'; pintarTiempos(); if (VT.play) sonarDesde(); }
+function ponerDuracion(n) { const v = video(), p = VT.t / v.dur; v.dur = Math.max(10, Math.min(maxDur(), n)); cuadrar(); reIni(); VT.t = p * v.dur; VT.t0 = performance.now() - VT.t * 1000; $('#cabezal').max = v.dur; $('#dura').nextElementSibling.textContent = v.dur + ' s'; pintarTiempos(); if (VT.play) sonarDesde(); }
 const campoS = (k, t) => `<label>${t}<textarea data-s="${k}" rows="2">${esc(textoEscena(escena(), k))}</textarea></label>`;
 const opciones = (o, x) => Object.entries(o).map(([k, n]) => `<option value="${k}" ${k === x ? 'selected' : ''}>${n}</option>`).join('');
 const nombresTemas = () => Object.fromEntries([...Object.entries(TEMAS).map(([k, q]) => [k, q.nombre]), ...(IMGS['fondo_' + E.tipo] ? [['foto', 'Tu foto']] : [])]);
@@ -3352,7 +3370,7 @@ function clicVideo(d) {
   if (d.v === 'menos' || d.v === 'mas1') { cerrarBurbuja(); irA(VT.t + (d.v === 'menos' ? -1 : 1)); return true; }
   if (d.v === 'escA' || d.v === 'escD') { cerrarBurbuja(); saltarEscena(d.v === 'escA' ? -1 : 1); return true; }
   if (d.esc) { if (VT.play) tocar(false); cerrarBurbuja(); elegirEscena(+d.esc); return true; }
-  if (d.v === 'izq') mueve(-1); else if (d.v === 'der') mueve(1); else if (d.v === 'quita') { v.esc.splice(i, 1); cuadrar(); } else if (d.v === 'serie') { v.esc = escenasDe(E.tipo); v.dur = v.esc.reduce((a, q) => a + q.s, 0); VT.sel = 0; }
+  if (d.v === 'izq') mueve(-1); else if (d.v === 'der') mueve(1); else if (d.v === 'quita') { v.esc.splice(i, 1); cuadrar(); } else if (d.v === 'serie') { v.esc = escenasDe(E.tipo); delete v.nIf; v.dur = v.esc.reduce((a, q) => a + q.s, 0); VT.sel = 0; }
   else if (d.mas) { v.esc.splice(i + 1, 0, { k: d.mas, s: 4, tr: 'fundido', tema: '', id: '', mov: 'balanceo' }); VT.sel = i + 1; cuadrar(); } else return false;
   VT.play = false; VT.prep = null; VT.t = asentada(); todo(); return true;
 }
@@ -3394,7 +3412,7 @@ const SEC = {
   datos: [x => 'Carta de ' + esc(bonito(jugadorDe(x).nombre)), x => datosCortos(jugadorDe(x)) + `<p>${boton(`data-editar="${jugadorDe(x).id}"`, 'Abrirla entera en «Cartas»')}</p>`],
   focos: ['Focos', () => `<div class="fila">${Object.entries(FOCOS).map(([k, q]) => boton(`data-focos="${k}"`, q.nombre, E.focos === k, punto(q.luz[0]))).join('')}</div>${esVideo() ? '' : boton('data-encender', 'Volver a encender')}`],
   candidatos: ['Entre quién se vota', () => candidatos().map((id, i) => candidato(i)).join('') + (E.formato === 'historia' ? '<p class="nota">Abajo queda sitio para la encuesta de Instagram: pon los nombres en el mismo orden.</p>' : '')],
-  ifs: ['Los 3 IF', x => (x?.i === undefined ? [0, 1, 2] : [x.i]).map(elegirIf).join('') + (x?.i === undefined ? '<p class="nota">Se guardan con cada partido. Si eliges a uno que ya está, se cambian el sitio.</p>' : datosCortos(cartasIf()[x.i]))],
+  ifs: ['Los IF', x => cartasIf()[x?.i] ? elegirIf(x.i) + datosCortos(cartasIf()[x.i]) : elegirIfs()],
   duelistas: ['Quién contra quién', () => `${[0, 1].map(i => `<label>${i ? 'Contra' : 'Jugador'}<select data-duelo="${i}">${BASE.map(j => `<option value="${j.id}" ${j.id === (i ? duelista() : E.id) ? 'selected' : ''}>${esc(j.nombre)} (${j.media})</option>`).join('')}</select></label>`).join('')}${boton('data-otroduelo', 'Otra pareja')}${E.formato === 'historia' ? '<p class="nota">Abajo queda sitio para la encuesta de Instagram.</p>' : ''}`],
   tabla: ['La tabla', () => `<label>Un equipo por línea: nombre, jugados y puntos<textarea data-tabla rows="9" placeholder="Pirry y Pat 7 16&#10;Rayo Cabezón 7 14&#10;UD Pino 7 9">${esc(E.tabla)}</textarea></label><p class="nota">Puedes copiarla de la web de la liga y pegarla. Si solo pones un número, son los puntos. Nuestro equipo sale marcado.</p>${campo('jornada', 'Jornada', 'placeholder="Jornada 7"')}`],
   balance: ['Los números', () => `<p class="nota">Salen solos de los partidos con resultado (${balance().n} jugados).</p>${boton('data-tipo="resultado"', 'Apuntar un resultado')}`],
@@ -3811,7 +3829,7 @@ function autoTexto(campo) {
   const t = E.tipo, j = jug(E.id), v = version();
   if (campo === 'frase') return FRASES[t] ? elige(FRASES[t], v)(j, estrella(j)) : '';
   if (campo === 'titulo2') return 'DEL PARTIDO';
-  return { cartel: elige(['HAY REPARTO', 'PRÓXIMA ENTREGA', 'TOCA REPARTIR', 'ENVÍO URGENTE', 'SALIMOS A REPARTIR'], v), votacion: elige(['¿QUIÉN FUE EL MEJOR?', 'VOTA AL MEJOR', 'TÚ ELIGES AL MEJOR'], v), duelo: elige(['¿QUIÉN GANA?', '¿A QUIÉN ELIGES?', 'DUELO DE CARTAS'], v), temporada: 'LA TEMPORADA', gol: elige(['¡GOOOL!', '¡ENTREGADO!', '¡AL BUZÓN!'], v), cumple: elige(['HOY CUMPLE AÑOS', 'FELICIDADES', 'PAQUETE DE CUMPLEAÑOS'], v), clasificacion: 'CLASIFICACIÓN', escenario: '', jugador: 'CARTA CERTIFICADA', mvp: 'EL MEJOR', ifs: 'LOS 3 IF', convocatoria: 'CONVOCATORIA', once: /7/.test(E.formacion) ? 'SIETE INICIAL' : /sala/.test(E.formacion) ? 'CINCO INICIAL' : 'ONCE INICIAL', resultado: elige(TITULO_RES[signoE()], v) }[t] || '';
+  return { cartel: elige(['HAY REPARTO', 'PRÓXIMA ENTREGA', 'TOCA REPARTIR', 'ENVÍO URGENTE', 'SALIMOS A REPARTIR'], v), votacion: elige(['¿QUIÉN FUE EL MEJOR?', 'VOTA AL MEJOR', 'TÚ ELIGES AL MEJOR'], v), duelo: elige(['¿QUIÉN GANA?', '¿A QUIÉN ELIGES?', 'DUELO DE CARTAS'], v), temporada: 'LA TEMPORADA', gol: elige(['¡GOOOL!', '¡ENTREGADO!', '¡AL BUZÓN!'], v), cumple: elige(['HOY CUMPLE AÑOS', 'FELICIDADES', 'PAQUETE DE CUMPLEAÑOS'], v), clasificacion: 'CLASIFICACIÓN', escenario: '', jugador: 'CARTA CERTIFICADA', mvp: 'EL MEJOR', ifs: ifsN() === 1 ? 'EL IF' : `LOS ${ifsN()} IF`, convocatoria: 'CONVOCATORIA', once: /7/.test(E.formacion) ? 'SIETE INICIAL' : /sala/.test(E.formacion) ? 'CINCO INICIAL' : 'ONCE INICIAL', resultado: elige(TITULO_RES[signoE()], v) }[t] || '';
 }
 const texto = c => E.textos[claveTexto(c)] ?? autoTexto(c);
 // La carta con la que sale cada jugador en el apartado abierto, y el jugador con los números de esa carta
@@ -4068,6 +4086,7 @@ document.addEventListener('change', async ev => {
   if ('cual' in d) { E.pid = i.value; if (E.tipo === 'mvp' && E.partido.mvp) E.id = E.partido.mvp; return void todo(); }
   if (d.cand) { const l = candidatos(), k = +d.cand, o = l.indexOf(i.value); if (o >= 0) l[o] = l[k]; l[k] = i.value; E.partido.cand = l; return void todo(); }
   if (d.ift) { (E.partido.ifsTipo ||= {})[ifsDe()[d.ift]] = i.value; return void todo(); }
+  if ('ifmas' in d) { if (i.value && ifsN() < MAX_IFS) { const c = i.closest('#bajo,#panel,#burbuja'); ponerIfs([...ifsDe(), i.value]); if (esVideo()) VT.t = asentada(); todo(); c?.querySelector('[data-ifmas]')?.focus({ preventScroll: true }); } return; }
   if (d.if) { ponerIf(+d.if, i.value); return void todo(); }
   if (d.duelo) { if (d.duelo === '1') E.duelo = i.value; else { if (i.value === duelista()) E.duelo = E.id; E.id = i.value; } return void todo(); }
   if (d.p && VISTA === 'plan') return void (d.p === 'dia' && i.value && i.value < '2020' || trasEscribir(i));
